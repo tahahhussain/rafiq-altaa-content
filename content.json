@@ -1,5 +1,5 @@
 {
- "version": 2,
+ "version": 3,
  "sections": {},
  "announcement": {
   "on": false,
@@ -10,38 +10,5 @@
  "daily": [],
  "stories": [],
  "quiz": [],
- "fatwa": {},
- "update": {
-  "on": true,
-  "minVersion": "1.1.1",
-  "title": "تجربة: تحديث جديد",
-  "body": "رسالة تجريبية مؤقتة لاختبار زر التحديث، تُحذف بعد دقائق."
- },
- "notifications": {
-  "morning": {
-   "title": "تجربة أذكار الصباح",
-   "body": "نص تجريبي مؤقت من لوحة التحكم."
-  }
- },
- "reciters": {
-  "hide": [
-   "ar.minshawi"
-  ]
- },
- "radio": {
-  "hide": [
-   "tablawi"
-  ],
-  "add": [
-   {
-    "id": "test1",
-    "name": "محطة تجريبية مؤقتة",
-    "about": "تجربة",
-    "url": "https://stream.radiojar.com/8s5u5tpdtwzuv"
-   }
-  ]
- },
- "publishedAt": "2026-12-08T00:35:00Z",
- "publishedBy": "Claude (temporary emulator test, owner approved)",
- "reviewedBy": "test only"
+ "fatwa": {}
 }
