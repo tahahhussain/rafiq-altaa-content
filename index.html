@@ -4,68 +4,116 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<title>إدارة رفيق الطاعة</title>
+<title>لوحة تحكم رفيق الطاعة</title>
 <link rel="icon" href="data:,">
 <style>
-  :root { --green:#1E5B46; --gold:#B8892E; --goldtext:#7A5A12; --goldchip:#FFF4DC; --bg:#F6F2E8; --surface:#fff; --ink:#1F2A24; --muted:#5B655F; --border:#E6DFCC; --bad:#B3361F; --okchip:#E3EEE7; }
+  :root { --green:#1E5B46; --gold:#B8892E; --goldtext:#7A5A12; --goldchip:#FFF4DC; --bg:#F6F2E8; --surface:#fff; --ink:#1F2A24; --muted:#5B655F; --border:#E6DFCC; --bad:#B3361F; --okchip:#E3EEE7; --badchip:#FBE9E5; }
   * { box-sizing:border-box }
   body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.7 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif }
   button,input,textarea,select { font:inherit; color:inherit }
-  .top { background:var(--green); color:#FBF6E9; padding:14px max(16px,4vw); display:flex; align-items:center; gap:12px; flex-wrap:wrap }
+  a { color:var(--green) }
+  .top { background:var(--green); color:#FBF6E9; padding:12px max(16px,3vw); display:flex; align-items:center; gap:12px; flex-wrap:wrap }
   .top h1 { margin:0; font-size:20px; flex:1; min-width:160px }
   .top .status { font-size:13px; color:#E9C877 }
-  nav { display:flex; gap:4px; overflow-x:auto; padding:10px max(16px,4vw); background:var(--surface); border-bottom:1px solid var(--border) }
-  nav button { border:0; background:none; padding:9px 14px; border-radius:10px; cursor:pointer; white-space:nowrap; color:var(--muted); min-height:44px }
-  nav button.on { background:var(--okchip); color:var(--green); font-weight:600 }
-  main { max-width:900px; margin:auto; padding:20px 16px 90px; display:grid; gap:14px }
-  h2 { margin:0; font-size:19px; color:var(--green) }
+  .layout { display:grid; grid-template-columns:220px 1fr; min-height:calc(100vh - 60px) }
+  .side { background:var(--surface); border-inline-start:1px solid var(--border); padding:12px 8px 90px; display:grid; align-content:start; gap:2px }
+  .side .group { font-size:12px; color:var(--muted); padding:10px 12px 2px; font-weight:700 }
+  .side button { border:0; background:none; padding:8px 12px; border-radius:10px; cursor:pointer; text-align:right; color:var(--ink); min-height:40px }
+  .side button.on { background:var(--okchip); color:var(--green); font-weight:700 }
+  @media (max-width:760px) { .layout { grid-template-columns:1fr } .side { display:flex; overflow-x:auto; padding:8px; position:sticky; top:0; z-index:4; border-bottom:1px solid var(--border) } .side .group { display:none } .side button { white-space:nowrap } }
+  main { max-width:1200px; width:100%; margin:0 auto; padding:20px 16px 100px; display:grid; gap:14px; align-content:start; min-width:0 }
+  h2 { margin:0; font-size:20px; color:var(--green) }
+  h3 { margin:0; font-size:16px; color:var(--green) }
   .hint { color:var(--muted); font-size:14px; margin:0 }
   .card { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:16px; display:grid; gap:10px; min-width:0 }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(200px,1fr)); gap:12px }
+  .stat { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:14px; display:grid; gap:2px }
+  .stat b { font-size:26px; color:var(--green); line-height:1.2 }
+  .stat span { color:var(--muted); font-size:13px }
   label { display:grid; gap:4px; font-size:14px; font-weight:600 }
-  input[type=text],input[type=password],input[type=number],input[type=search],textarea,select { width:100%; padding:10px 12px; border:1px solid var(--border); border-radius:10px; background:#FFFDF8; font-weight:400 }
-  textarea { min-height:90px; resize:vertical }
+  input[type=text],input[type=password],input[type=number],input[type=search],input[type=date],input[type=url],textarea,select { width:100%; padding:9px 12px; border:1px solid var(--border); border-radius:10px; background:#FFFDF8; font-weight:400 }
+  textarea { min-height:80px; resize:vertical }
   input:focus-visible,textarea:focus-visible,button:focus-visible,select:focus-visible { outline:2px solid var(--green); outline-offset:1px }
   .row { display:flex; gap:10px; flex-wrap:wrap; align-items:center }
   .grow { flex:1; min-width:150px }
-  .btn { border:1px solid var(--border); background:var(--surface); padding:9px 16px; border-radius:10px; cursor:pointer; min-height:44px; font-weight:600 }
+  .btn { border:1px solid var(--border); background:var(--surface); padding:8px 14px; border-radius:10px; cursor:pointer; min-height:40px; font-weight:600 }
+  .btn.sm { min-height:32px; padding:3px 10px; font-size:13px }
   .btn.primary { background:var(--green); color:#FBF6E9; border-color:var(--green) }
+  .btn.gold { background:var(--gold); color:#fff; border-color:var(--gold) }
   .btn.danger { color:var(--bad); border-color:var(--bad) }
   .btn:disabled { opacity:.5; cursor:default }
-  .check { display:flex; gap:8px; align-items:center; font-weight:400; min-height:44px }
+  .check { display:flex; gap:8px; align-items:center; font-weight:400; min-height:40px }
   .check input { width:20px; height:20px }
   .notice { background:var(--goldchip); color:var(--goldtext); border-radius:12px; padding:10px 14px; font-size:14px }
   .ok { background:var(--okchip); color:var(--green) }
-  .err { background:#FBE9E5; color:var(--bad) }
-  .bar { position:fixed; bottom:0; inset-inline:0; background:var(--surface); border-top:1px solid var(--border); padding:10px max(16px,4vw); display:flex; gap:10px; align-items:center; flex-wrap:wrap; z-index:5 }
+  .err { background:var(--badchip); color:var(--bad) }
+  .chip { display:inline-block; border-radius:99px; padding:1px 10px; font-size:12px; font-weight:700; background:var(--goldchip); color:var(--goldtext); white-space:nowrap }
+  .chip.ok { background:var(--okchip); color:var(--green) } .chip.err { background:var(--badchip); color:var(--bad) } .chip.gray { background:#EEE; color:#555 }
+  .bar { position:fixed; bottom:0; inset-inline:0; background:var(--surface); border-top:1px solid var(--border); padding:10px max(16px,3vw); display:flex; gap:10px; align-items:center; flex-wrap:wrap; z-index:5 }
   .bar .msg { flex:1; min-width:140px; font-size:14px; color:var(--muted) }
+  .bar .msg.ok { color:var(--green); background:none } .bar .msg.err { color:var(--bad); background:none }
   table { width:100%; border-collapse:collapse; font-size:14px }
-  th,td { padding:8px 6px; border-bottom:1px solid var(--border); text-align:right; vertical-align:top }
+  th,td { padding:7px 6px; border-bottom:1px solid var(--border); text-align:right; vertical-align:top }
+  th { color:var(--muted); font-weight:600; font-size:13px }
+  td input[type=text], td input[type=date], td select { padding:5px 8px }
   .tablewrap { overflow-x:auto }
-  .login { max-width:460px; margin:8vh auto; padding:0 16px; display:grid; gap:14px }
+  .login { max-width:480px; margin:8vh auto; padding:0 16px; display:grid; gap:14px }
   .q { padding:10px 0; border-bottom:1px solid var(--border); cursor:pointer; background:none; border-inline:0; border-top:0; width:100%; text-align:right; min-height:44px }
   .q.done::before { content:"✓ "; color:var(--green); font-weight:700 }
   .muted { color:var(--muted); font-size:13px }
-  ol { margin:0; padding-inline-start:22px }
+  ol,ul { margin:0; padding-inline-start:22px }
+  .kanban { display:grid; grid-template-columns:repeat(5,minmax(180px,1fr)); gap:10px; overflow-x:auto; align-items:start }
+  .col { background:#EFE9DA; border-radius:14px; padding:8px; display:grid; gap:8px; min-height:120px }
+  .col h3 { font-size:14px; padding:2px 6px; display:flex; justify-content:space-between }
+  .kcard { background:var(--surface); border:1px solid var(--border); border-radius:12px; padding:10px; display:grid; gap:6px; font-size:14px }
+  .kcard.late { border-color:var(--bad) }
+  .tl { display:grid; gap:0; border-inline-start:3px solid var(--border); margin-inline-start:8px }
+  .tli { position:relative; padding:6px 18px 12px 0 }
+  .tli::before { content:""; position:absolute; inset-inline-start:-9px; top:12px; width:15px; height:15px; border-radius:50%; background:var(--green); border:3px solid var(--bg) }
+  .tli.plan::before { background:var(--gold) }
+  .tli.today::before { background:var(--bad) }
+  .month { font-weight:700; color:var(--goldtext); padding:12px 0 2px; margin-inline-start:-6px }
+  .phone { width:320px; max-width:100%; border:10px solid #1F2A24; border-radius:34px; background:var(--bg); padding:14px 12px; display:grid; gap:10px; align-content:start; min-height:520px; justify-self:center }
+  .phone .ann { background:var(--goldchip); border-radius:12px; padding:8px 10px; font-size:13px; color:var(--goldtext) }
+  .phone .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
+  .phone .tile { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 4px; font-size:11px; text-align:center; min-height:46px; display:grid; place-items:center }
+  .phone .notif { background:#fff; border-radius:12px; padding:8px 10px; font-size:12px; box-shadow:0 1px 3px #0002 }
   [hidden] { display:none !important }
 </style>
 </head>
 <body>
 <div id="app"></div>
 <script>
-const REPO = 'tahahhussain/rafiq-altaa-content';
-const API = 'https://api.github.com/repos/' + REPO;
-const SECTIONS = [['quran','القرآن الكريم'],['radio','إذاعة القرآن'],['prayer','مواقيت الصلاة'],['qibla','اتجاه القبلة'],['adhkar','الأذكار والأدعية'],['hadith','الحديث الشريف'],['stories','القصص والسيرة'],['fiqh','الفقه والفتاوى'],['calendar','التقويم والمناسبات'],['debates','مناظرات وحوارات'],['ilm','العلم والإيمان'],['scholars','موسوعة العلماء'],['quiz','المسابقات'],['kids','قصص قصيرة وألعاب']];
+/* Rafiq control dashboard. Content lives in the public repo the app reads; ops data (releases, pipelines, timeline…) in a private repo.
+   The GitHub key stays in this browser tab only. Everything is built with textContent, so saved text can never run as code. */
+const CONTENT_REPO = 'tahahhussain/rafiq-altaa-content';
+const OPS_REPO = 'tahahhussain/rafiq-altaa-ops';
+const SECTION_NAMES = { quran:'القرآن الكريم', radio:'إذاعة القرآن', prayer:'مواقيت الصلاة', qibla:'اتجاه القبلة', adhkar:'الأذكار والأدعية', hadith:'الحديث الشريف', stories:'القصص والسيرة', fiqh:'الفقه والفتاوى', calendar:'التقويم والمناسبات', debates:'مناظرات وحوارات', ilm:'العلم والإيمان', scholars:'موسوعة العلماء', quiz:'المسابقات', kids:'قصص قصيرة وألعاب', taat:'طاعاتي', zakat:'حاسبة الزكاة' };
 const CATS = [['quran','القرآن'],['prophets','الأنبياء'],['seerah','السيرة'],['fiqh','الفقه'],['general','ثقافة إسلامية']];
-const TABS = [['sections','الأقسام'],['notice','الإعلان'],['daily','حديث اليوم'],['stories','القصص'],['quiz','المسابقة'],['fatwa','الفتاوى'],['publish','المراجعة والنشر'],['log','السجل']];
-const LIMITS = { label:40, nTitle:80, nBody:400, text:600, source:80, lesson:200, q:300, opt:120, answer:6000 };
+const LIMITS = { label:40, nTitle:80, nBody:400, text:600, source:80, lesson:200, q:300, opt:120, answer:6000, notifTitle:60, notifBody:200, upTitle:80, upBody:300 };
+const NAV = [
+  ['', [['home','الرئيسية']]],
+  ['المحتوى', [['sections','أقسام الرئيسية'],['notice','الإعلان'],['update','رسالة التحديث'],['daily','حديث اليوم'],['stories','القصص'],['quiz','المسابقة'],['fatwa','الفتاوى'],['notifs','نصوص الإشعارات']]],
+  ['الوسائط', [['reciters','القرّاء'],['radio','الإذاعة'],['scholars','العلماء والفيديو']]],
+  ['التشغيل', [['sources','المصادر والخدمات'],['releases','الإصدارات'],['marketing','التسويق'],['timeline','الخط الزمني'],['pipelines','خطوط العمل']]],
+  ['النشر', [['publish','المعاينة والنشر'],['log','السجل والرجوع']]],
+];
+/* For a local test only: on localhost, ?api=http://127.0.0.1:PORT points the panel at a fake GitHub (tools/mock_github.py). */
+const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+const API_BASE = (LOCAL && new URLSearchParams(location.search).get('api')) || 'https://api.github.com';
+/* Reminders whose text the app writes itself each day (the hadith, the date…): only the others can be reworded. */
+const DYNAMIC_NOTIFS = ['hadith', 'whiteDays', 'occasions', 'suhoor'];
+const OPS_FILES = ['releases','sources','marketing','pipelines','planned','timeline-done','hadith-checks'];
 
-const S = { token:null, user:null, tab:'sections', draft:null, draftSha:null, live:null, liveSha:null, dirty:false, questions:null, filter:'', pick:null, msg:'', msgKind:'' };
-const blank = () => ({ version:1, sections:{}, announcement:{ on:false, id:'', title:'', body:'' }, daily:[], stories:[], quiz:[], fatwa:{} });
+const S = { token:null, user:null, role:'editor', tab:'home', draft:null, draftSha:null, live:null, liveSha:null, preview:null, previewSha:null, dirty:false,
+  ops:{}, opsSha:{}, opsDirty:new Set(), opsOk:false, catalog:null, questions:null, scholars:null, filter:'', pick:null, deptFilter:'', msg:'', msgKind:'', reach:{}, articles:null, reviewer:'' };
+const blank = () => ({ version:1, sections:{}, announcement:{ on:false, id:'', title:'', body:'' }, update:{ on:false, minVersion:'', title:'', body:'' },
+  daily:[], stories:[], quiz:[], fatwa:{}, notifications:{}, reciters:{ hide:[] }, radio:{ hide:[], add:[] } });
 
-/* Everything is built with textContent, so saved text can never run as code. */
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
   for (const [k, v] of Object.entries(props || {})) {
+    if (v === undefined) continue;
     if (k === 'class') el.className = v;
     else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
     else if (k in el && k !== 'list') el[k] = v;
@@ -76,39 +124,82 @@ function h(tag, props, ...kids) {
 }
 const toB64 = (s) => { const b = new TextEncoder().encode(s); let o = ''; for (let i = 0; i < b.length; i += 0x8000) o += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(o); };
 const fromB64 = (s) => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, '')), (c) => c.charCodeAt(0)));
+const fmtDate = (d) => d ? new Date(d).toLocaleDateString('ar-EG-u-nu-latn', { year:'numeric', month:'short', day:'numeric' }) : '';
+const today = () => new Date().toISOString().slice(0, 10);
+const norm = (t) => (t || '').replace(/[ً-ْٰـ]/g, '').replace(/[إأآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
+const hkey = (t) => norm(t).replace(/[^\p{L}\p{N}\s]/gu, ' ').split(/\s+/).filter(Boolean).join(' ');
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const linkTo = (url, text) => h('a', { href: url, target: '_blank', rel: 'noopener noreferrer' }, text || url);
 
-async function gh(path, opts = {}) {
-  const res = await fetch(path.startsWith('http') ? path : API + path, { ...opts, headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + S.token, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
+async function gh(repo, path, opts = {}) {
+  const res = await fetch(API_BASE + '/repos/' + repo + path, { ...opts, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + S.token, 'X-GitHub-Api-Version': '2022-11-28', ...(opts.body ? { 'Content-Type': 'application/json' } : {}) } });
   if (res.status === 401) throw new Error('المفتاح غير صحيح أو انتهت صلاحيته.');
-  if (res.status === 403) throw new Error('المفتاح لا يملك صلاحية الكتابة على مستودع المحتوى.');
+  if (res.status === 403) throw new Error('المفتاح لا يملك صلاحية على ' + repo + '.');
   if (res.status === 409) throw new Error('تغيّر الملف من مكان آخر. حدّث الصفحة وأعد التعديل.');
+  if (res.status === 422) throw new Error('رفض GitHub الحفظ (422). حدّث الصفحة وأعد المحاولة.');
   if (!res.ok && res.status !== 404) throw new Error('تعذّر الاتصال بـ GitHub (' + res.status + ').');
   return res.status === 404 ? null : res.json();
 }
-async function readFile(name, ref) {
-  const f = await gh('/contents/' + name + (ref ? '?ref=' + ref : ''));
-  return f ? { data: JSON.parse(fromB64(f.content)), sha: f.sha } : { data: null, sha: null };
+async function readFile(repo, name, ref) {
+  const f = await gh(repo, '/contents/' + name + (ref ? '?ref=' + ref : ''));
+  if (!f) return { data: null, sha: null };
+  const text = f.content ? fromB64(f.content) : await (await fetch(f.download_url, { headers: { Authorization: 'Bearer ' + S.token } })).text();
+  return { data: JSON.parse(text), sha: f.sha };
 }
-async function writeFile(name, data, sha, message) {
-  const r = await gh('/contents/' + name, { method: 'PUT', body: JSON.stringify({ message, content: toB64(JSON.stringify(data, null, 1) + '\n'), ...(sha ? { sha } : {}) }) });
+async function writeFile(repo, name, data, sha, message) {
+  const r = await gh(repo, '/contents/' + name, { method: 'PUT', body: JSON.stringify({ message, content: toB64(JSON.stringify(data, null, 1) + '\n'), ...(sha ? { sha } : {}) }) });
   return r.content.sha;
 }
 
 function say(msg, kind = '') { S.msg = msg; S.msgKind = kind; const m = document.getElementById('msg'); if (m) { m.textContent = msg; m.className = 'msg ' + kind; } }
-function touch() { S.dirty = true; say('تعديلات غير محفوظة'); const b = document.getElementById('save'); if (b) b.disabled = false; }
+function refreshSave() { const b = document.getElementById('save'); if (b) b.disabled = !(S.dirty || S.opsDirty.size); }
+function touch() { S.dirty = true; say('تعديلات غير محفوظة'); refreshSave(); }
+function touchOps(file) { S.opsDirty.add(file); say('تعديلات غير محفوظة'); refreshSave(); }
 
-/* ---- Field helpers: each edits one value of the draft and marks it unsaved ---- */
+/* ---- Field helpers ---- */
 function input(labelText, get, set, max, attrs = {}) {
-  const el = h(attrs.long ? 'textarea' : 'input', { ...(attrs.long ? {} : { type: 'text' }), value: get() ?? '', maxLength: max, placeholder: attrs.placeholder || '', oninput: (e) => { set(e.target.value); touch(); } });
+  const el = h(attrs.long ? 'textarea' : 'input', { ...(attrs.long ? {} : { type: attrs.type || 'text' }), value: get() ?? '', maxLength: max, placeholder: attrs.placeholder || '', oninput: (e) => { set(e.target.value); (attrs.ops ? touchOps(attrs.ops) : touch()); } });
   if (attrs.id) el.id = attrs.id;
   return h('label', {}, labelText, el);
 }
-const check = (labelText, get, set) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!get(), onchange: (e) => { set(e.target.checked); touch(); } }), labelText);
+const check = (labelText, get, set, ops) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!get(), onchange: (e) => { set(e.target.checked); ops ? touchOps(ops) : touch(); } }), labelText);
+const cell = (obj, key, ops, attrs = {}) => h('input', { type: attrs.type || 'text', value: obj[key] ?? '', style: attrs.style, 'aria-label': attrs.label || key, oninput: (e) => { obj[key] = attrs.type === 'number' ? Number(e.target.value) : e.target.value; touchOps(ops); } });
+const opsNeeded = () => S.opsOk ? null : h('div', { class: 'notice err' }, 'المفتاح لا يصل إلى المستودع الخاص ' + OPS_REPO + '. أضفه إلى صلاحيات المفتاح (انظر الدليل).');
 
-/* ---- Tabs ---- */
+/* ================= Home ================= */
+function tabHome() {
+  const d = S.draft, cards = S.ops.pipelines?.cards || [];
+  const late = cards.filter((c) => c.due && c.due < today() && c.stage !== 'done');
+  const checks = S.ops['hadith-checks'] || {};
+  const daily = (S.catalog?.dailyHadith || []);
+  const okBundled = daily.filter((x) => checks[hkey(x.text)]?.status === 'ok').length;
+  const ch = changes();
+  const rel = S.ops.releases;
+  const cl = rel?.checklist || [];
+  const stat = (n, t, tab) => h('button', { class: 'stat', style: 'cursor:pointer;text-align:right', onclick: () => go(tab) }, h('b', {}, String(n)), h('span', {}, t));
+  return [h('h2', {}, 'نظرة عامة'),
+    h('div', { class: 'grid' },
+      stat(S.live?.version || 0, 'الإصدار المنشور من المحتوى' + (S.live?.publishedAt ? ' · ' + fmtDate(S.live.publishedAt) : ''), 'log'),
+      stat(S.preview?.version || '—', 'نسخة المعاينة', 'publish'),
+      stat(ch.length, 'تغييرات في المسودة لم تُنشر', 'publish'),
+      stat(okBundled + ' / ' + daily.length, 'أحاديث اليوم المتحقق منها على الدرر', 'daily'),
+      stat(cards.filter((c) => c.stage !== 'done').length, 'مهام مفتوحة في خطوط العمل', 'pipelines'),
+      stat(late.length, 'مهام متأخرة عن موعدها', 'pipelines'),
+      stat(cl.filter((c) => c.done).length + ' / ' + cl.length, 'قائمة فحص الإصدار القادم', 'releases'),
+      stat(rel?.play?.testersJoined ?? '—', 'مختبِرون منضمّون في Play', 'releases')),
+    opsNeeded(),
+    rel?.play ? h('div', { class: 'card' }, h('h3', {}, 'Google Play'), h('p', { class: 'hint' }, rel.play.track + ' · طلب النشر للجميع: ' + rel.play.productionApplication)) : null,
+    late.length ? h('div', { class: 'card' }, h('h3', {}, 'متأخر'), h('ul', {}, late.map((c) => h('li', {}, c.title + ' (' + c.dept + ') — كان موعده ' + fmtDate(c.due))))) : null,
+    h('div', { class: 'card' }, h('h3', {}, 'كيف يصل التعديل للتطبيق'),
+      h('ol', {}, h('li', {}, 'عدّل في أي قسم، ثم «احفظ» (يبقى مسودة).'), h('li', {}, 'من «المعاينة والنشر»: شاهد المعاينة، ثم «انشر للمعاينة» لتجربته على جهازك.'), h('li', {}, 'إذا كان سليمًا: «انشر للمستخدمين». يصل عند فتح التطبيق أو خلال 6 ساعات.'), h('li', {}, 'أي خطأ: «السجل والرجوع» يعيد أي نسخة قديمة.')))];
+}
+
+/* ================= Content ================= */
 function tabSections() {
   const d = S.draft;
-  const rows = SECTIONS.map(([id, name], i) => {
+  const ids = S.catalog?.sections || Object.keys(SECTION_NAMES);
+  const rows = ids.map((id, i) => {
+    const name = SECTION_NAMES[id] || id;
     const s = (d.sections[id] ??= {});
     return h('tr', {},
       h('td', {}, name),
@@ -121,25 +212,76 @@ function tabSections() {
 }
 function tabNotice() {
   const a = (S.draft.announcement ??= { on: false, id: '', title: '', body: '' });
-  return [h('h2', {}, 'إعلان داخل التطبيق'), h('p', { class: 'hint' }, 'يظهر أعلى الرئيسية حتى يغلقه المستخدم. يصل عند فتح التطبيق، وليس إشعاراً على الهاتف.'),
+  return [h('h2', {}, 'إعلان داخل التطبيق'), h('p', { class: 'hint' }, 'يظهر أعلى الرئيسية حتى يغلقه المستخدم. يصل عند فتح التطبيق، وليس إشعارًا على الهاتف.'),
     h('div', { class: 'card' }, check('الإعلان مفعّل', () => a.on, (v) => { a.on = v; if (v) a.id = String(Date.now()); }),
       input('العنوان', () => a.title, (v) => { a.title = v; a.id = String(Date.now()); }, LIMITS.nTitle, { id: 'nTitle' }),
       input('النص', () => a.body, (v) => { a.body = v; a.id = String(Date.now()); }, LIMITS.nBody, { long: true, id: 'nBody' }))];
 }
-function listEditor(title, hint, arr, makeNew, card) {
-  return [h('h2', {}, title), h('p', { class: 'hint' }, hint),
-    h('button', { class: 'btn primary', id: 'add', onclick: () => { arr.unshift(makeNew()); touch(); render(); } }, '+ إضافة'),
+function tabUpdate() {
+  const u = (S.draft.update ??= { on: false, minVersion: '', title: '', body: '' });
+  return [h('h2', {}, 'رسالة «حدّث التطبيق»'),
+    h('p', { class: 'hint' }, 'تظهر مكان الإعلان لمن عنده إصدار أقدم من الرقم الذي تكتبه، مع زر يفتح صفحة التطبيق في المتجر. تعمل من الإصدار 1.1.0.'),
+    h('div', { class: 'notice' }, 'إصدار التطبيق الآن في المتجر: ' + (S.catalog?.appVersion || '؟')),
+    h('div', { class: 'card' }, check('الرسالة مفعّلة', () => u.on, (v) => { u.on = v; }),
+      input('أقل إصدار مقبول (مثل 1.1.0)', () => u.minVersion, (v) => { u.minVersion = v.trim(); }, 12, { placeholder: '1.1.0' }),
+      input('العنوان', () => u.title, (v) => { u.title = v; }, LIMITS.upTitle, { placeholder: 'تحديث جديد لرفيق الطاعة' }),
+      input('النص', () => u.body, (v) => { u.body = v; }, LIMITS.upBody, { long: true }))];
+}
+function listEditor(title, hint, arr, makeNew, card, extra) {
+  return [h('h2', {}, title), h('p', { class: 'hint' }, hint), extra || null,
+    h('button', { class: 'btn primary', id: 'add', style: 'justify-self:start', onclick: () => { arr.unshift(makeNew()); touch(); render(); } }, '+ إضافة'),
     arr.length ? null : h('p', { class: 'hint' }, 'لا يوجد شيء مضاف بعد. المحتوى الأساسي موجود داخل التطبيق.'),
-    arr.map((item, i) => h('div', { class: 'card' }, card(item), h('button', { class: 'btn danger', style: 'justify-self:start', onclick: () => { arr.splice(i, 1); touch(); render(); } }, 'حذف')))];
+    arr.map((item, i) => h('div', { class: 'card' }, card(item, i), h('button', { class: 'btn danger', style: 'justify-self:start', onclick: () => { arr.splice(i, 1); touch(); render(); } }, 'حذف')))];
+}
+/* Hadith verification: the result of tools/verify_daily_hadith.py, or a check run from here against dorar.net. */
+function hadithStatus(text, item) {
+  const k = hkey(text);
+  const c = (item && item.check && hkey(item.check.text || '') === k ? item.check : null) || S.contentChecks?.[k] || S.ops['hadith-checks']?.[k];
+  if (!c) return { status: 'none', chip: h('span', { class: 'chip gray' }, 'لم يُتحقق') };
+  if (c.status === 'ok') return { status: 'ok', c, chip: h('span', { class: 'chip ok' }, 'الدرر: ' + (c.note || 'صحيح') + (c.book ? ' · ' + c.book : '')) };
+  return { status: 'review', c, chip: h('span', { class: 'chip err' }, 'يحتاج مراجعة: ' + (c.note || '')) };
+}
+const dorarUrl = (text) => 'https://dorar.net/hadith/search?q=' + encodeURIComponent(norm(text).split(/\s+/).slice(0, 9).join(' '));
+/* dorar.net can't be called from this page, so GitHub checks each saved hadith (tools/verify_hadith.py) and writes hadith-checks.json. */
+async function refreshChecks() {
+  const f = await readFile(CONTENT_REPO, 'hadith-checks.json').catch(() => ({ data: null }));
+  S.contentChecks = f.data || {};
+}
+async function dorarCheck(item) {
+  if (S.dirty) return say('احفظ أولًا. بعد الحفظ يتحقق GitHub من الحديث في الدرر خلال دقيقة أو اثنتين، ثم اضغط «تحقق في الدرر» مرة أخرى.', 'err');
+  say('جارٍ قراءة نتيجة التحقق…');
+  try {
+    await refreshChecks();
+    const st = hadithStatus(item.text, item);
+    render();
+    say(st.status === 'none' ? 'لم يصل التحقق بعد. انتظر دقيقة واضغط مرة أخرى.' : st.status === 'ok' ? 'ثبت في الدرر.' : 'يحتاج مراجعة: افتح البحث في الدرر.', st.status === 'ok' ? 'ok' : 'err');
+  } catch (e) { say(e.message, 'err'); }
+}
+function manualCheck(item) {
+  const grade = prompt('بعد أن فتحت الدرر وقرأت الحديث: اكتب الكتاب وحكم المحدّث كما في الدرر (مثل: صحيح البخاري، صحيح).');
+  if (!grade || !grade.trim()) return;
+  item.check = { text: item.text, status: /ضعيف|لا يصح|منكر|موضوع|باطل/.test(grade) ? 'review' : 'ok', note: 'تحقق يدوي: ' + grade.trim().slice(0, 120), manual: true, by: S.user, url: dorarUrl(item.text), checkedAt: today() };
+  touch(); render();
 }
 function tabDaily() {
-  return listEditor('أحاديث اليوم', 'تُضاف إلى أحاديث التطبيق. انقل النص من مصدر موثق، واكتب مصدره. تظهر بعد «قال رسول الله ﷺ»، فلا تضف إلا ما قاله ﷺ.', S.draft.daily, () => ({ text: '', source: '', lesson: '' }), (x) => [
-    input('نص الحديث', () => x.text, (v) => { x.text = v; }, LIMITS.text, { long: true }),
-    input('المصدر', () => x.source, (v) => { x.source = v; }, LIMITS.source, { placeholder: 'رواه البخاري' }),
-    input('فائدة اليوم (اختياري)', () => x.lesson, (v) => { x.lesson = v; }, LIMITS.lesson)]);
+  const bundled = S.catalog?.dailyHadith || [];
+  const checks = S.ops['hadith-checks'] || {};
+  const okB = bundled.filter((x) => checks[hkey(x.text)]?.status === 'ok').length;
+  const bundledBox = h('details', { class: 'card' }, h('summary', {}, 'الأحاديث المدمجة في التطبيق (' + bundled.length + ') — المتحقق منها: ' + okB),
+    h('p', { class: 'hint' }, 'هذه داخل التطبيق ولا تُعدّل من هنا. حالة التحقق من أداة tools/verify_daily_hadith.py.'),
+    h('div', { class: 'tablewrap' }, h('table', {}, h('tbody', {}, bundled.map((x) => { const st = hadithStatus(x.text); return h('tr', {}, h('td', {}, x.text), h('td', {}, x.source), h('td', {}, st.chip, ' ', linkTo(st.c?.url || dorarUrl(x.text), 'الدرر'))); })))));
+  return listEditor('أحاديث اليوم', 'تُضاف إلى أحاديث التطبيق. انقل النص من مصدر موثق واكتب مصدره. بعد «احفظ» يتحقق GitHub من كل حديث في الدرر خلال دقيقة أو اثنتين. لا يُنشر حديث إلا وحالته «صحيح» أو «حسن».', S.draft.daily, () => ({ text: '', source: '', lesson: '' }), (x) => {
+    const st = hadithStatus(x.text, x);
+    return [input('نص الحديث', () => x.text, (v) => { x.text = v; }, LIMITS.text, { long: true }),
+      input('المصدر', () => x.source, (v) => { x.source = v; }, LIMITS.source, { placeholder: 'رواه البخاري' }),
+      input('فائدة اليوم (اختياري)', () => x.lesson, (v) => { x.lesson = v; }, LIMITS.lesson),
+      h('div', { class: 'row' }, st.chip, h('button', { class: 'btn sm', onclick: () => x.text?.trim() ? dorarCheck(x) : say('اكتب نص الحديث أولًا.', 'err') }, 'تحقق في الدرر'),
+        h('button', { class: 'btn sm', onclick: () => x.text?.trim() ? manualCheck(x) : say('اكتب نص الحديث أولًا.', 'err') }, 'تحققت بنفسي'), h('a', { href: '#', onclick: (e) => { e.preventDefault(); if (x.text?.trim()) window.open(dorarUrl(x.text), '_blank', 'noopener'); } }, 'افتح البحث في الدرر')),
+      st.c?.grade ? h('p', { class: 'muted' }, 'الحكم: ' + st.c.grade + (st.c.book ? ' · ' + st.c.book : '') + ' · التطابق ' + Math.round((st.c.similarity || 0) * 100) + '%') : null];
+  }, bundledBox);
 }
 function tabStories() {
-  return listEditor('القصص القصيرة', 'تظهر في «قصص قصيرة». اكتب كل فقرة في سطر. لإدراج آية من المصحف اكتب سطراً مثل: @ 21:87-88', S.draft.stories, () => ({ id: String(Date.now()), name: '', title: '', source: '', paras: [], lessons: [] }), (x) => [
+  return listEditor('القصص القصيرة', 'تظهر في «قصص قصيرة». اكتب كل فقرة في سطر. لإدراج آية من المصحف اكتب سطرًا مثل: @ 21:87-88', S.draft.stories, () => ({ id: String(Date.now()), name: '', title: '', source: '', paras: [], lessons: [] }), (x) => [
     input('الاسم', () => x.name, (v) => { x.name = v; }, 80),
     input('وصف قصير', () => x.title, (v) => { x.title = v; }, 120),
     input('المصدر', () => x.source, (v) => { x.source = v; }, 120),
@@ -147,7 +289,7 @@ function tabStories() {
     input('الدروس (كل درس في سطر)', () => (x.lessons || []).join('\n'), (v) => { x.lessons = v.split('\n').map((l) => l.trim()).filter(Boolean); }, 2000, { long: true })]);
 }
 function tabQuiz() {
-  return listEditor('أسئلة المسابقة', 'الخيار الأول هو الإجابة الصحيحة، والتطبيق يخلط الخيارات تلقائياً.', S.draft.quiz, () => ({ c: 'general', q: '', o: ['', '', '', ''], a: 0 }), (x) => [
+  return listEditor('أسئلة المسابقة', 'الخيار الأول هو الإجابة الصحيحة، والتطبيق يخلط الخيارات تلقائيًا.', S.draft.quiz, () => ({ c: 'general', q: '', o: ['', '', '', ''], a: 0 }), (x) => [
     h('label', {}, 'المجال', h('select', { onchange: (e) => { x.c = e.target.value; touch(); } }, CATS.map(([v, n]) => h('option', { value: v, selected: x.c === v }, n)))),
     input('السؤال', () => x.q, (v) => { x.q = v; }, LIMITS.q),
     h('div', { class: 'row' }, [0, 1, 2, 3].map((i) => h('div', { class: 'grow' }, input(i === 0 ? 'الإجابة الصحيحة' : 'خيار ' + (i + 1), () => x.o[i], (v) => { x.o[i] = v; }, LIMITS.opt))))]);
@@ -165,127 +307,355 @@ function tabFatwa() {
   const pick = S.pick;
   const ans = pick ? (d.fatwa[pick] ??= { answer: '', source: '', reviewer: '' }) : null;
   return [h('h2', {}, 'إجابات الفتاوى'),
-    h('div', { class: 'notice' }, 'أضف إجابة كتبها عالم أو جهة إفتاء، وبإذن من صاحبها. لا تظهر الإجابة في التطبيق بدون المصدر واسم المراجع.'),
+    h('div', { class: 'notice' }, 'أضف إجابة كتبها عالم أو جهة إفتاء، وبإذن من صاحبها. لا تظهر الإجابة في التطبيق بدون المصدر واسم المراجِع.'),
     h('p', { class: 'hint' }, 'الإجابات المضافة: ' + count + ' من ' + S.questions.reduce((n, g) => n + g.qs.length, 0)),
     ans ? h('div', { class: 'card' }, h('strong', {}, pick),
       input('الإجابة', () => ans.answer, (v) => { ans.answer = v; }, LIMITS.answer, { long: true }),
       input('المصدر', () => ans.source, (v) => { ans.source = v; }, 160, { placeholder: 'دار الإفتاء المصرية، فتوى رقم…' }),
-      input('المراجع', () => ans.reviewer, (v) => { ans.reviewer = v; }, 100),
+      input('المراجِع', () => ans.reviewer, (v) => { ans.reviewer = v; }, 100),
       h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { if (!ans.answer && !ans.source) delete d.fatwa[pick]; S.pick = null; render(); } }, 'رجوع للقائمة'),
         h('button', { class: 'btn danger', onclick: () => { delete d.fatwa[pick]; S.pick = null; touch(); render(); } }, 'حذف الإجابة'))) :
     h('div', { class: 'card' }, h('input', { type: 'search', id: 'fq', 'aria-label': 'ابحث في الأسئلة', placeholder: 'ابحث في الأسئلة أو المجموعات', value: S.filter, oninput: (e) => { S.filter = e.target.value; render(); document.getElementById('fq').focus(); } }),
       h('div', { style: 'max-height:60vh;overflow:auto' }, shown.slice(0, 200).map(({ q, g }) => h('button', { class: 'q' + (d.fatwa[q] ? ' done' : ''), onclick: () => { S.pick = q; render(); } }, q, h('span', { class: 'muted' }, ' · ' + g)))),
-      shown.length > 200 ? h('p', { class: 'hint' }, 'يظهر أول ٢٠٠ نتيجة. استخدم البحث لتضييق القائمة.') : null)];
+      shown.length > 200 ? h('p', { class: 'hint' }, 'يظهر أول 200 نتيجة. استخدم البحث لتضييق القائمة.') : null)];
 }
-function changes() {
-  const a = S.draft, b = normalize(S.live || blank());
+function tabNotifs() {
+  const list = (S.catalog?.notifications || []).filter((d) => !DYNAMIC_NOTIFS.includes(d.id));
+  const n = S.draft.notifications;
+  return [h('h2', {}, 'نصوص الإشعارات'),
+    h('p', { class: 'hint' }, 'غيّر عنوان أي تذكير أو نصه. الفارغ يعني نص التطبيق الأصلي. يُطبّق عند الجدولة التالية للتذكيرات (كل فتح للتطبيق). تعمل من الإصدار 1.1.0. المواعيد يختارها المستخدم ولا تُغيّر من هنا. تذكيرات حديث اليوم والأيام البيض والمناسبات والسحور يكتب التطبيق نصها كل يوم، فلا تظهر هنا.'),
+    list.map((d) => {
+      const o = n[d.id] || {};
+      const set = (k, v) => { const x = (n[d.id] ??= {}); if (v.trim()) x[k] = v; else delete x[k]; if (!Object.keys(x).length) delete n[d.id]; };
+      return h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', { class: 'grow' }, d.group + ' · ' + d.title), d.hint ? h('span', { class: 'muted' }, d.hint) : null),
+        h('div', { class: 'row' }, h('div', { class: 'grow' }, input('العنوان', () => o.title, (v) => set('title', v), LIMITS.notifTitle, { placeholder: d.title })),
+          h('div', { class: 'grow', style: 'flex:2' }, input('النص', () => o.body, (v) => set('body', v), LIMITS.notifBody, { placeholder: d.body || 'يكتبه التطبيق تلقائيًا' }))));
+    })];
+}
+
+/* ================= Media ================= */
+function hideList(title, hint, items, hideArr, groupKey) {
+  const groups = {};
+  for (const it of items) (groups[it[groupKey]] ??= []).push(it);
+  return [h('h2', {}, title), h('p', { class: 'hint' }, hint),
+    Object.entries(groups).map(([g, list]) => h('div', { class: 'card' }, h('h3', {}, g),
+      h('div', { class: 'tablewrap' }, h('table', {}, h('tbody', {}, list.map((it) => h('tr', {},
+        h('td', {}, it.name + (it.style || it.about ? ' — ' + (it.style || it.about) : '')), h('td', { class: 'muted' }, it.id),
+        h('td', {}, h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: hideArr.includes(it.id), onchange: (e) => { const i = hideArr.indexOf(it.id); if (e.target.checked && i < 0) hideArr.push(it.id); if (!e.target.checked && i >= 0) hideArr.splice(i, 1); touch(); } }), 'إخفاء')))))))))];
+}
+function tabReciters() {
+  return hideList('القرّاء', 'أخفِ قارئًا من قائمة الاختيار إذا تعطلت تلاوته. من اختاره قبل ذلك يبقى عليه. تعمل من الإصدار 1.1.0.', S.catalog?.reciters || [], S.draft.reciters.hide, 'country');
+}
+function tabRadio() {
+  const r = S.draft.radio;
+  return [hideList('الإذاعة', 'أخفِ محطة متوقفة، أو أضف محطة جديدة برابط بث مباشر (https). تعمل من الإصدار 1.1.0.', S.catalog?.radio || [], r.hide, 'group'),
+    h('h3', {}, 'محطات مضافة'),
+    h('button', { class: 'btn primary', style: 'justify-self:start', onclick: () => { r.add.unshift({ id: 'x' + uid(), name: '', about: '', url: '' }); touch(); render(); } }, '+ إضافة محطة'),
+    r.add.map((x, i) => h('div', { class: 'card' },
+      h('div', { class: 'row' }, h('div', { class: 'grow' }, input('الاسم', () => x.name, (v) => { x.name = v; }, 80)), h('div', { class: 'grow' }, input('وصف قصير', () => x.about, (v) => { x.about = v; }, 80))),
+      input('رابط البث (https)', () => x.url, (v) => { x.url = v.trim(); }, 300, { placeholder: 'https://…' }),
+      h('div', { class: 'row' }, x.url ? h('audio', { controls: true, preload: 'none', src: x.url, style: 'height:36px' }) : null,
+        h('button', { class: 'btn danger', onclick: () => { r.add.splice(i, 1); touch(); render(); } }, 'حذف'))))];
+}
+function tabScholars() {
+  if (!S.scholars) {
+    fetch('scholars/index.json').then((r) => r.json()).then((x) => { S.scholars = x; render(); }).catch(() => { S.scholars = { error: true }; render(); });
+    return [h('p', { class: 'hint' }, 'جارٍ التحميل…')];
+  }
+  const list = Array.isArray(S.scholars) ? S.scholars : (S.scholars.scholars || S.scholars.items || []);
+  return [h('h2', {}, 'موسوعة العلماء والفيديو'),
+    h('p', { class: 'hint' }, 'قائمة القنوات الرسمية التي يعرضها التطبيق، من scholars/index.json. تُحدَّث بأداة بناء الموسوعة، والفحص الأسبوعي كل سبت يكتب تقريرًا.'),
+    S.scholars.error ? h('div', { class: 'notice err' }, 'تعذّر تحميل القائمة.') :
+    h('div', { class: 'card tablewrap' }, h('p', { class: 'hint' }, 'عدد العلماء: ' + list.length),
+      h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'العالم'), h('th', {}, 'القناة'), h('th', {}, 'قوائم'))),
+        h('tbody', {}, list.map((s) => h('tr', {}, h('td', {}, s.name || s.id, h('div', { class: 'muted' }, [s.category, s.region].filter(Boolean).join(' · '))), h('td', {}, s.url ? linkTo(s.url, 'يوتيوب') : ''), h('td', {}, String(Array.isArray(s.playlists) ? s.playlists.length : '')))))))];
+}
+
+/* ================= Ops ================= */
+async function probe(url) {
+  try { await fetch(url, { mode: 'no-cors', cache: 'no-store', signal: AbortSignal.timeout(10000) }); return 'ok'; } catch { return 'down'; }
+}
+function tabSources() {
+  const src = S.ops.sources;
+  if (!src) return [h('h2', {}, 'المصادر والخدمات'), opsNeeded()];
+  const reachChip = (s) => { const r = S.reach[s.name]; return !s.check ? h('span', { class: 'chip gray' }, 'لا يُفحص') : !r ? h('span', { class: 'chip gray' }, '…') : r === 'ok' ? h('span', { class: 'chip ok' }, 'يستجيب') : h('span', { class: 'chip err' }, 'لا يستجيب'); };
+  const kinds = { api: 'خدمة على الإنترنت', bundled: 'مدمج في التطبيق', library: 'مكتبة', tool: 'أداة داخلية' };
+  return [h('h2', {}, 'المصادر والخدمات'),
+    h('p', { class: 'hint' }, 'كل ما يعتمد عليه التطبيق: ما يستعمله، ترخيصه، وهل يستجيب الآن. «يستجيب» يعني أن الخادم رد، ولا يثبت صحة المحتوى.'),
+    h('div', { class: 'row' }, h('button', { class: 'btn', onclick: async () => { S.reach = {}; render(); await Promise.all(src.items.filter((s) => s.check).map(async (s) => { S.reach[s.name] = await probe(s.check); })); render(); } }, 'افحص الآن'),
+      h('button', { class: 'btn primary', onclick: () => { src.items.push({ name: 'مصدر جديد', use: '', url: '', licence: '', licenceStatus: 'غير مُتحقَّق', check: '', files: '', kind: 'api' }); touchOps('sources'); render(); } }, '+ إضافة مصدر')),
+    h('div', { class: 'card tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, ['المصدر', 'الاستعمال', 'النوع', 'الترخيص', 'حالة الترخيص', 'الآن', ''].map((t) => h('th', {}, t)))),
+      h('tbody', {}, src.items.map((s, i) => h('tr', {},
+        h('td', {}, cell(s, 'name', 'sources', { label: 'اسم المصدر' }), s.url ? linkTo(s.url, 'الموقع') : null),
+        h('td', {}, cell(s, 'use', 'sources', { label: 'الاستعمال' }), h('div', { class: 'muted' }, s.files || '')),
+        h('td', {}, h('select', { onchange: (e) => { s.kind = e.target.value; touchOps('sources'); } }, Object.entries(kinds).map(([k, n]) => h('option', { value: k, selected: s.kind === k }, n)))),
+        h('td', {}, cell(s, 'licence', 'sources', { label: 'الترخيص' })),
+        h('td', {}, cell(s, 'licenceStatus', 'sources', { label: 'حالة الترخيص' })),
+        h('td', {}, reachChip(s)),
+        h('td', {}, h('button', { class: 'btn sm danger', onclick: () => { src.items.splice(i, 1); touchOps('sources'); render(); } }, 'حذف')))))))];
+}
+function tabReleases() {
+  const r = S.ops.releases;
+  if (!r) return [h('h2', {}, 'الإصدارات'), opsNeeded()];
+  const p = r.play;
+  return [h('h2', {}, 'الإصدارات'),
+    h('div', { class: 'card' }, h('h3', {}, 'Google Play'),
+      h('div', { class: 'row' }, h('div', { class: 'grow' }, input('المسار', () => p.track, (v) => { p.track = v; }, 80, { ops: 'releases' })), h('div', { class: 'grow' }, input('طلب النشر للجميع', () => p.productionApplication, (v) => { p.productionApplication = v; }, 120, { ops: 'releases' }))),
+      h('div', { class: 'row' }, h('div', { class: 'grow' }, input('المختبِرون المدعوّون', () => p.testersInvited, (v) => { p.testersInvited = Number(v); }, 5, { ops: 'releases', type: 'number' })), h('div', { class: 'grow' }, input('المنضمّون', () => p.testersJoined, (v) => { p.testersJoined = Number(v); p.updatedAt = today(); }, 5, { ops: 'releases', type: 'number' })), h('div', { class: 'grow' }, h('label', {}, 'آخر تحديث', h('span', { class: 'muted' }, fmtDate(p.updatedAt))))),
+      h('p', { class: 'muted' }, 'رابط الانضمام: ', linkTo(p.joinLink)), h('p', { class: 'muted' }, 'Play Console يُفتح من Edge، ونحن لا نرفع إصدارًا بدون حضورك.')),
+    h('div', { class: 'card' }, h('div', { class: 'row' }, h('h3', { class: 'grow' }, 'قائمة فحص الإصدار القادم'), h('button', { class: 'btn sm', onclick: () => { r.checklist.push({ text: '', done: false }); touchOps('releases'); render(); } }, '+ بند')),
+      r.checklist.map((c, i) => h('div', { class: 'row' }, h('input', { type: 'checkbox', 'aria-label': 'تم', style: 'width:20px;height:20px', checked: c.done, onchange: (e) => { c.done = e.target.checked; touchOps('releases'); } }), h('div', { class: 'grow' }, cell(c, 'text', 'releases', { label: 'البند' })), h('button', { class: 'btn sm danger', onclick: () => { r.checklist.splice(i, 1); touchOps('releases'); render(); } }, 'حذف'))),
+      h('button', { class: 'btn sm', style: 'justify-self:start', onclick: () => { r.checklist.forEach((c) => c.done = false); touchOps('releases'); render(); } }, 'ابدأ قائمة جديدة (إلغاء كل العلامات)')),
+    h('div', { class: 'card tablewrap' }, h('div', { class: 'row' }, h('h3', { class: 'grow' }, 'سجل الإصدارات'), h('button', { class: 'btn sm', onclick: () => { r.versions.push({ name: '', code: (r.versions.at(-1)?.code || 0) + 1, date: '', commit: '', status: 'قيد البناء', notes: '' }); touchOps('releases'); render(); } }, '+ إصدار')),
+      h('table', {}, h('thead', {}, h('tr', {}, ['الإصدار', 'versionCode', 'التاريخ', 'commit', 'الحالة', 'ملاحظات'].map((t) => h('th', {}, t)))),
+        h('tbody', {}, r.versions.slice().reverse().map((v) => h('tr', {}, h('td', {}, cell(v, 'name', 'releases', { style: 'width:110px' })), h('td', {}, cell(v, 'code', 'releases', { type: 'number', style: 'width:70px' })), h('td', {}, cell(v, 'date', 'releases', { type: 'date' })), h('td', {}, cell(v, 'commit', 'releases', { style: 'width:90px' })), h('td', {}, cell(v, 'status', 'releases')), h('td', {}, cell(v, 'notes', 'releases')))))))];
+}
+function tabMarketing() {
+  const m = S.ops.marketing;
+  if (!m) return [h('h2', {}, 'التسويق'), opsNeeded()];
+  if (!S.articles && m.siteFeed) {
+    S.articles = 'loading';
+    fetch(m.siteFeed).then((r) => r.json()).then((x) => { S.articles = x; render(); }).catch(() => { S.articles = 'error'; render(); });
+  }
+  const groups = {};
+  m.links.forEach((l) => (groups[l.group] ??= []).push(l));
+  return [h('h2', {}, 'التسويق'),
+    h('div', { class: 'card tablewrap' }, h('div', { class: 'row' }, h('h3', { class: 'grow' }, 'الروابط'), h('button', { class: 'btn sm', onclick: () => { m.links.push({ name: '', url: '', group: 'التواصل' }); touchOps('marketing'); render(); } }, '+ رابط')),
+      h('table', {}, h('tbody', {}, m.links.map((l, i) => h('tr', {}, h('td', {}, cell(l, 'group', 'marketing', { style: 'width:100px' })), h('td', {}, cell(l, 'name', 'marketing')), h('td', {}, cell(l, 'url', 'marketing')), h('td', {}, l.url ? linkTo(l.url, 'افتح') : null), h('td', {}, h('button', { class: 'btn sm danger', onclick: () => { m.links.splice(i, 1); touchOps('marketing'); render(); } }, 'حذف'))))))),
+    h('div', { class: 'card' }, h('h3', {}, 'آخر مقالات موقع فرحون'),
+      S.articles === 'loading' ? h('p', { class: 'hint' }, 'جارٍ التحميل…') : S.articles === 'error' || !Array.isArray(S.articles) ? h('p', { class: 'hint' }, 'تعذّر جلب المقالات من الموقع. افتح ', linkTo('https://farhoon.com/wp-admin/edit.php', 'لوحة ووردبريس'), '.') :
+      h('ul', {}, S.articles.map((a) => h('li', {}, linkTo(a.link, h('span', {}, new DOMParser().parseFromString(a.title.rendered, 'text/html').body.textContent)), h('span', { class: 'muted' }, ' · ' + fmtDate(a.date))))))];
+}
+function tabTimeline() {
+  if (!S.opsOk) return [h('h2', {}, 'الخط الزمني'), opsNeeded()];
+  const done = (S.ops['timeline-done'] || []).map((x) => ({ ...x, kind: 'done' }));
+  const planned = (S.ops.planned?.items || []).map((x, i) => ({ ...x, kind: 'plan', i }));
+  const cards = (S.ops.pipelines?.cards || []).filter((c) => c.due && c.stage !== 'done').map((c) => ({ date: c.due, dept: c.dept, title: c.title, summary: 'مرحلة: ' + stageName(c.stage), kind: 'plan' }));
+  const depts = [...new Set([...done, ...planned, ...cards].map((x) => x.dept))];
+  let all = [...done, ...planned, ...cards, { date: today(), dept: '', title: 'اليوم', kind: 'today' }];
+  if (S.deptFilter) all = all.filter((x) => x.dept === S.deptFilter || x.kind === 'today');
+  all.sort((a, b) => b.date.localeCompare(a.date) || (a.kind === 'today' ? -1 : 1));
+  let month = '';
+  const items = [];
+  for (const x of all) {
+    const m = new Date(x.date).toLocaleDateString('ar-EG-u-nu-latn', { year: 'numeric', month: 'long' });
+    if (m !== month) { month = m; items.push(h('div', { class: 'month' }, m)); }
+    items.push(h('div', { class: 'tli ' + x.kind }, h('div', { class: 'row' }, h('strong', {}, x.title), x.dept ? h('span', { class: 'chip' + (x.kind === 'done' ? ' ok' : '') }, x.dept) : null, h('span', { class: 'muted' }, fmtDate(x.date) + (x.kind === 'plan' ? ' · مخطط' : ''))),
+      x.summary ? h('div', { class: 'muted' }, x.summary) : null, x.doc ? h('div', { class: 'muted' }, 'التوثيق: Memory documentation/' + x.doc) : null,
+      x.kind === 'plan' && x.i !== undefined ? h('button', { class: 'btn sm danger', onclick: () => { S.ops.planned.items.splice(x.i, 1); touchOps('planned'); render(); } }, 'حذف') : null));
+  }
+  const nd = { date: '', dept: depts[0] || '', title: '' };
+  return [h('h2', {}, 'الخط الزمني'),
+    h('p', { class: 'hint' }, 'الأخضر تم (من ملفات التوثيق)، والذهبي مخطط (من هنا ومن مواعيد خطوط العمل)، والأحمر اليوم. لتحديث ما تم: python tools/build_timeline.py في مستودع التشغيل.'),
+    h('div', { class: 'row' }, h('select', { 'aria-label': 'القسم', onchange: (e) => { S.deptFilter = e.target.value; render(); } }, h('option', { value: '' }, 'كل الأقسام'), depts.map((d) => h('option', { value: d, selected: S.deptFilter === d }, d)))),
+    h('details', { class: 'card' }, h('summary', {}, '+ إضافة موعد مخطط'),
+      h('div', { class: 'row' }, h('input', { type: 'date', 'aria-label': 'التاريخ', oninput: (e) => nd.date = e.target.value }), h('input', { type: 'text', 'aria-label': 'القسم', placeholder: 'القسم', value: nd.dept, oninput: (e) => nd.dept = e.target.value, style: 'width:140px' }),
+        h('input', { type: 'text', class: 'grow', 'aria-label': 'العنوان', placeholder: 'ماذا سيحدث', oninput: (e) => nd.title = e.target.value }),
+        h('button', { class: 'btn primary', onclick: () => { if (!nd.date || !nd.title.trim()) return say('اكتب التاريخ والعنوان.', 'err'); S.ops.planned.items.push({ ...nd }); touchOps('planned'); render(); } }, 'أضف'))),
+    h('div', { class: 'card' }, h('div', { class: 'tl' }, items))];
+}
+const stageName = (id) => (S.ops.pipelines?.stages || []).find((s) => s[0] === id)?.[1] || id;
+function tabPipelines() {
+  const p = S.ops.pipelines;
+  if (!p) return [h('h2', {}, 'خطوط العمل'), opsNeeded()];
+  const shown = p.cards.filter((c) => !S.deptFilter || c.dept === S.deptFilter);
+  const move = (c, dir) => { const i = p.stages.findIndex((s) => s[0] === c.stage); const n = p.stages[i + dir]; if (n) { c.stage = n[0]; c.movedAt = today(); touchOps('pipelines'); render(); } };
+  const editing = S.pick && p.cards.find((c) => c.id === S.pick);
+  return [h('h2', {}, 'خطوط العمل'),
+    h('p', { class: 'hint' }, 'لكل قسم: فكرة ← تحرير ← مراجعة ← نشر ← تم. حرّك البطاقة بالأسهم، واضغط عليها لتعديلها.'),
+    h('div', { class: 'row' }, h('select', { 'aria-label': 'القسم', onchange: (e) => { S.deptFilter = e.target.value; render(); } }, h('option', { value: '' }, 'كل الأقسام'), p.depts.map((d) => h('option', { value: d, selected: S.deptFilter === d }, d))),
+      h('button', { class: 'btn primary', onclick: () => { const c = { id: uid(), dept: S.deptFilter || p.depts[0], title: 'مهمة جديدة', stage: 'idea', due: '', notes: '', link: '' }; p.cards.push(c); S.pick = c.id; touchOps('pipelines'); render(); } }, '+ بطاقة')),
+    editing ? h('div', { class: 'card' }, h('h3', {}, 'تعديل البطاقة'),
+      input('العنوان', () => editing.title, (v) => { editing.title = v; }, 160, { ops: 'pipelines' }),
+      h('div', { class: 'row' }, h('label', { class: 'grow' }, 'القسم', h('select', { onchange: (e) => { editing.dept = e.target.value; touchOps('pipelines'); } }, p.depts.map((d) => h('option', { value: d, selected: editing.dept === d }, d)))),
+        h('label', { class: 'grow' }, 'المرحلة', h('select', { onchange: (e) => { editing.stage = e.target.value; touchOps('pipelines'); } }, p.stages.map(([v, n]) => h('option', { value: v, selected: editing.stage === v }, n)))),
+        h('div', { class: 'grow' }, input('الموعد', () => editing.due, (v) => { editing.due = v; }, 10, { ops: 'pipelines', type: 'date' }))),
+      input('ملاحظات', () => editing.notes, (v) => { editing.notes = v; }, 1000, { ops: 'pipelines', long: true }),
+      input('رابط (اختياري)', () => editing.link, (v) => { editing.link = v; }, 300, { ops: 'pipelines' }),
+      h('div', { class: 'row' }, h('button', { class: 'btn', onclick: () => { S.pick = null; render(); } }, 'تم'), h('button', { class: 'btn danger', onclick: () => { p.cards.splice(p.cards.indexOf(editing), 1); S.pick = null; touchOps('pipelines'); render(); } }, 'حذف البطاقة'))) : null,
+    h('div', { class: 'kanban' }, p.stages.map(([sid, sname]) => {
+      const list = shown.filter((c) => c.stage === sid);
+      return h('div', { class: 'col' }, h('h3', {}, h('span', {}, sname), h('span', { class: 'muted' }, String(list.length))),
+        list.map((c) => h('div', { class: 'kcard' + (c.due && c.due < today() && c.stage !== 'done' ? ' late' : '') },
+          h('button', { style: 'background:none;border:0;text-align:right;cursor:pointer;padding:0;font-weight:600', onclick: () => { S.pick = c.id; render(); } }, c.title),
+          h('div', { class: 'row' }, h('span', { class: 'chip' }, c.dept), c.due ? h('span', { class: 'muted' }, fmtDate(c.due)) : null),
+          c.notes ? h('div', { class: 'muted' }, c.notes) : null,
+          h('div', { class: 'row', style: 'justify-content:space-between' }, h('button', { class: 'btn sm', 'aria-label': 'للمرحلة التالية', onclick: () => move(c, 1) }, '←'), h('button', { class: 'btn sm', 'aria-label': 'للمرحلة السابقة', onclick: () => move(c, -1) }, '→')))));
+    }))];
+}
+
+/* ================= Publish ================= */
+function changes(base) {
+  const a = S.draft, b = normalize(base || S.live || blank());
   const n = (x) => Object.keys(x || {}).length;
+  const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
   const out = [];
-  if (JSON.stringify(a.sections) !== JSON.stringify(b.sections)) out.push('تعديل على الأقسام');
-  if (JSON.stringify(a.announcement) !== JSON.stringify(b.announcement)) out.push('تعديل على الإعلان');
-  for (const [k, name] of [['daily', 'أحاديث اليوم'], ['stories', 'القصص'], ['quiz', 'الأسئلة']]) if (JSON.stringify(a[k]) !== JSON.stringify(b[k])) out.push(name + ': ' + b[k].length + ' ← ' + a[k].length);
-  if (JSON.stringify(a.fatwa) !== JSON.stringify(b.fatwa)) out.push('إجابات الفتاوى: ' + n(b.fatwa) + ' ← ' + n(a.fatwa));
+  if (!same(a.sections, b.sections)) out.push('تعديل على الأقسام');
+  if (!same(a.announcement, b.announcement)) out.push('تعديل على الإعلان');
+  if (!same(a.update, b.update)) out.push('تعديل على رسالة التحديث');
+  for (const [k, name] of [['daily', 'أحاديث اليوم'], ['stories', 'القصص'], ['quiz', 'الأسئلة']]) if (!same(a[k], b[k])) out.push(name + ': ' + b[k].length + ' ← ' + a[k].length);
+  if (!same(a.fatwa, b.fatwa)) out.push('إجابات الفتاوى: ' + n(b.fatwa) + ' ← ' + n(a.fatwa));
+  if (!same(a.notifications, b.notifications)) out.push('نصوص الإشعارات المعدّلة: ' + n(b.notifications) + ' ← ' + n(a.notifications));
+  if (!same(a.reciters, b.reciters)) out.push('القرّاء المخفيون: ' + b.reciters.hide.length + ' ← ' + a.reciters.hide.length);
+  if (!same(a.radio, b.radio)) out.push('الإذاعة: مخفية ' + a.radio.hide.length + '، مضافة ' + a.radio.add.length);
   return out;
 }
 function problems() {
   const d = S.draft, p = [];
-  d.daily.forEach((x, i) => { if (!x.text?.trim() || !x.source?.trim()) p.push('حديث اليوم ' + (i + 1) + ': النص والمصدر مطلوبان.'); });
+  d.daily.forEach((x, i) => {
+    if (!x.text?.trim() || !x.source?.trim()) p.push('حديث اليوم ' + (i + 1) + ': النص والمصدر مطلوبان.');
+    else if (hadithStatus(x.text, x).status !== 'ok') p.push('حديث اليوم ' + (i + 1) + ': لم يثبت في الدرر بعد. اضغط «تحقق في الدرر»، أو احذفه.');
+  });
   d.stories.forEach((x, i) => { if (!x.name?.trim() || !x.paras?.length) p.push('القصة ' + (i + 1) + ': الاسم والفقرات مطلوبة.'); });
   d.quiz.forEach((x, i) => { if (!x.q?.trim() || x.o.filter((o) => o?.trim()).length < 2 || !x.o[0]?.trim()) p.push('السؤال ' + (i + 1) + ': السؤال والإجابة وخيار آخر مطلوبة.'); });
-  Object.entries(d.fatwa).forEach(([q, x]) => { if (!x.answer?.trim() || !x.source?.trim() || !x.reviewer?.trim()) p.push('فتوى «' + q + '»: الإجابة والمصدر والمراجع مطلوبة.'); });
+  Object.entries(d.fatwa).forEach(([q, x]) => { if (!x.answer?.trim() || !x.source?.trim() || !x.reviewer?.trim()) p.push('فتوى «' + q + '»: الإجابة والمصدر والمراجِع مطلوبة.'); });
   const a = d.announcement; if (a?.on && (!a.title?.trim() || !a.body?.trim())) p.push('الإعلان: العنوان والنص مطلوبان.');
+  const u = d.update; if (u?.on && (!/^\d+\.\d+\.\d+$/.test(u.minVersion || '') || !u.title?.trim() || !u.body?.trim())) p.push('رسالة التحديث: رقم الإصدار (مثل 1.1.0) والعنوان والنص مطلوبة.');
+  d.radio.add.forEach((x, i) => { if (!x.name?.trim() || !/^https:\/\/\S+$/.test(x.url || '')) p.push('المحطة المضافة ' + (i + 1) + ': الاسم ورابط https مطلوبان.'); });
   return p;
 }
-function tabPublish() {
-  const ch = changes(), bad = problems();
-  let confirmed = false, reviewer = '';
-  const pub = h('button', { class: 'btn primary', id: 'publish', disabled: true, onclick: publish }, 'انشر للمستخدمين');
-  const upd = () => { pub.disabled = !(confirmed && reviewer.trim() && !bad.length && ch.length && !S.dirty); S.reviewer = reviewer; };
-  return [h('h2', {}, 'المراجعة والنشر'),
-    h('p', { class: 'hint' }, 'الحفظ يبقى مسودة لا يراها المستخدمون. النشر يصل إلى التطبيقات خلال ساعات عند فتحها.'),
-    S.dirty ? h('div', { class: 'notice' }, 'احفظ المسودة أولاً.') : null,
-    h('div', { class: 'card' }, h('strong', {}, 'ما سيتغير'), ch.length ? h('ul', {}, ch.map((c) => h('li', {}, c))) : h('p', { class: 'hint' }, 'لا يوجد فرق عن المنشور.')),
-    bad.length ? h('div', { class: 'notice err', id: 'problems' }, h('strong', {}, 'أصلح هذه أولاً:'), h('ul', {}, bad.map((c) => h('li', {}, c)))) : null,
-    h('div', { class: 'card' },
-      h('label', {}, 'اسم المراجع الشرعي', h('input', { type: 'text', id: 'reviewer', maxLength: 100, oninput: (e) => { reviewer = e.target.value; upd(); } })),
-      h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'confirm', onchange: (e) => { confirmed = e.target.checked; upd(); } }), 'راجع مختص النصوص الدينية في هذا التعديل'),
-      pub)];
+/* What the phone shows with the draft: home tiles, the notice, one hadith, the reminders. */
+function phonePreview() {
+  const d = S.draft;
+  const ids = S.catalog?.sections || Object.keys(SECTION_NAMES);
+  const tiles = ids.map((id, i) => ({ id, label: d.sections[id]?.label || SECTION_NAMES[id] || id, order: d.sections[id]?.order ?? i + 1, hidden: d.sections[id]?.hidden })).filter((t) => !t.hidden).sort((a, b) => a.order - b.order);
+  const u = d.update?.on && d.update.title ? d.update : null;
+  const ann = u || (d.announcement?.on ? d.announcement : null);
+  const hd = d.daily[0] || S.catalog?.dailyHadith?.[0];
+  const notifs = (S.catalog?.notifications || []).filter((x) => d.notifications[x.id]).slice(0, 3);
+  return h('div', { class: 'phone', 'aria-label': 'معاينة شاشة التطبيق' },
+    ann ? h('div', { class: 'ann' }, h('strong', {}, ann.title), h('div', {}, ann.body), u ? h('div', { style: 'margin-top:4px;font-weight:700' }, 'تحديث ←') : null) : null,
+    hd ? h('div', { class: 'tile', style: 'text-align:right;place-items:start;padding:8px;font-size:12px' }, h('div', {}, h('strong', {}, 'حديث اليوم'), h('div', {}, 'قال رسول الله ﷺ: «' + hd.text.slice(0, 120) + '»'), h('div', { class: 'muted' }, hd.source))) : null,
+    h('div', { class: 'tiles' }, tiles.map((t) => h('div', { class: 'tile' }, t.label))),
+    notifs.map((x) => h('div', { class: 'notif' }, h('strong', {}, d.notifications[x.id].title || x.title), h('div', {}, d.notifications[x.id].body || x.body))));
 }
-async function publish() {
+function tabPublish() {
+  const ch = changes(), bad = problems(), toPreview = changes(S.preview);
+  const canPublish = S.role === 'publisher';
+  let confirmed = false;
+  const pub = h('button', { class: 'btn primary', id: 'publish', disabled: true, onclick: () => publish('content.json') }, 'انشر للمستخدمين');
+  const upd = () => { pub.disabled = !(canPublish && confirmed && S.reviewer.trim() && !bad.length && ch.length && !S.dirty); };
+  return [h('h2', {}, 'المعاينة والنشر'),
+    h('p', { class: 'hint' }, 'الحفظ يبقى مسودة لا يراها أحد. «انشر للمعاينة» يرسلها لجهاز فيه وضع المعاينة فقط. «انشر للمستخدمين» يصل للجميع عند فتح التطبيق أو خلال 6 ساعات.'),
+    S.dirty ? h('div', { class: 'notice' }, 'احفظ المسودة أولًا.') : null,
+    h('div', { class: 'row', style: 'align-items:start' },
+      h('div', { class: 'grow', style: 'display:grid;gap:14px;flex:2' },
+        h('div', { class: 'card' }, h('strong', {}, 'ما سيتغير عند المستخدمين'), ch.length ? h('ul', {}, ch.map((c) => h('li', {}, c))) : h('p', { class: 'hint' }, 'لا فرق عن المنشور.')),
+        bad.length ? h('div', { class: 'notice err', id: 'problems' }, h('strong', {}, 'أصلح هذه أولًا:'), h('ul', {}, bad.map((c) => h('li', {}, c)))) : null,
+        h('div', { class: 'card' }, h('h3', {}, '1. المعاينة على جهازك'),
+          h('p', { class: 'hint' }, 'في التطبيق (1.1.0 فما بعد): «عن التطبيق» ← اضغط رقم الإصدار 7 مرات لتشغيل وضع المعاينة. في معاينة الويب أضف ?preview=1 للرابط.'),
+          h('p', { class: 'muted' }, 'نسخة المعاينة الآن: ' + (S.preview?.version ? S.preview.version + ' · ' + fmtDate(S.preview.publishedAt) : 'لا يوجد') + (toPreview.length ? ' · المسودة تختلف عنها' : ' · مطابقة للمسودة')),
+          h('button', { class: 'btn gold', style: 'justify-self:start', disabled: S.dirty || !!bad.length, onclick: () => publish('preview.json') }, 'انشر للمعاينة')),
+        h('div', { class: 'card' }, h('h3', {}, '2. النشر للمستخدمين'),
+          canPublish ? null : h('div', { class: 'notice' }, 'حسابك «محرر»: يحفظ المسودة وينشر للمعاينة فقط. النشر لصاحب المستودع.'),
+          h('label', {}, 'اسم المراجِع الشرعي', h('input', { type: 'text', id: 'reviewer', maxLength: 100, value: S.reviewer, oninput: (e) => { S.reviewer = e.target.value; upd(); } })),
+          h('label', { class: 'check' }, h('input', { type: 'checkbox', id: 'confirm', onchange: (e) => { confirmed = e.target.checked; upd(); } }), 'راجع مختص النصوص الدينية في هذا التعديل، وجرّبته في المعاينة'),
+          pub)),
+      h('div', { style: 'display:grid;gap:6px;justify-items:center' }, h('strong', {}, 'معاينة المسودة'), phonePreview()))];
+}
+async function publish(file) {
   try {
-    say('جارٍ النشر…');
-    const next = { ...S.draft, version: (S.live?.version || 0) + 1, publishedAt: new Date().toISOString(), reviewedBy: S.reviewer };
-    S.liveSha = await writeFile('content.json', next, S.liveSha, 'نشر الإصدار ' + next.version + ' (مراجعة: ' + S.reviewer + ')');
-    S.live = next;
-    S.draft.version = next.version;
-    say('تم النشر: الإصدار ' + next.version, 'ok');
+    const isLive = file === 'content.json';
+    say(isLive ? 'جارٍ النشر…' : 'جارٍ النشر للمعاينة…');
+    const base = isLive ? S.live : S.preview;
+    const next = { ...S.draft, version: Math.max(S.live?.version || 0, S.preview?.version || 0) + 1, publishedAt: new Date().toISOString(), publishedBy: S.user, ...(isLive ? { reviewedBy: S.reviewer } : {}) };
+    // The Dorar result goes with the hadith, so the record shows why it was allowed.
+    const sha = await writeFile(CONTENT_REPO, file, next, isLive ? S.liveSha : S.previewSha, (isLive ? 'نشر الإصدار ' : 'معاينة الإصدار ') + next.version + (isLive ? ' (مراجعة: ' + S.reviewer + ')' : '') + ': ' + (changes(base).join('، ') || 'بدون فرق'));
+    if (isLive) { S.liveSha = sha; S.live = next; } else { S.previewSha = sha; S.preview = next; }
+    say((isLive ? 'تم النشر: الإصدار ' : 'نُشرت المعاينة: الإصدار ') + next.version, 'ok');
     render();
   } catch (e) { say(e.message, 'err'); }
 }
 function tabLog() {
   const box = h('div', { class: 'card', id: 'log' }, 'جارٍ التحميل…');
-  gh('/commits?per_page=30').then((list) => {
-    box.replaceChildren(h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'التاريخ'), h('th', {}, 'التغيير'), h('th', {}))),
-      h('tbody', {}, (list || []).map((c) => h('tr', {}, h('td', {}, new Date(c.commit.author.date).toLocaleString('ar-EG')), h('td', {}, c.commit.message.split('\n')[0]),
-        h('td', {}, h('button', { class: 'btn', onclick: () => restore(c.sha) }, 'استرجع للمسودة'))))))));
+  gh(CONTENT_REPO, '/commits?per_page=40').then((list) => {
+    box.replaceChildren(h('div', { class: 'tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'التاريخ'), h('th', {}, 'من'), h('th', {}, 'التغيير'), h('th', {}))),
+      h('tbody', {}, (list || []).map((c) => h('tr', {}, h('td', {}, new Date(c.commit.author.date).toLocaleString('ar-EG-u-nu-latn')), h('td', {}, c.author?.login || c.commit.author.name), h('td', {}, c.commit.message.split('\n')[0]),
+        h('td', {}, /^(نشر|معاينة|حفظ)/.test(c.commit.message) ? h('button', { class: 'btn sm', onclick: () => restore(c.sha, c.commit.message) }, 'استرجع للمسودة') : null)))))));
   }).catch((e) => box.replaceChildren(e.message));
-  return [h('h2', {}, 'سجل التغييرات'), h('p', { class: 'hint' }, 'كل حفظ ونشر مسجّل ولا يُحذف. الاسترجاع ينقل النسخة القديمة إلى المسودة، ولا ينشرها.'), box];
+  return [h('h2', {}, 'السجل والرجوع'), h('p', { class: 'hint' }, 'كل حفظ ونشر مسجّل ولا يُحذف. الاسترجاع ينقل تلك النسخة إلى المسودة ولا ينشرها: راجعها ثم انشرها.'), box];
 }
-async function restore(sha) {
+async function restore(sha, message) {
   try {
-    const old = await readFile('content.json', sha);
+    const file = message.startsWith('نشر') ? 'content.json' : message.startsWith('معاينة') ? 'preview.json' : 'draft.json';
+    const old = await readFile(CONTENT_REPO, file, sha);
     if (!old.data) throw new Error('لا توجد نسخة في هذا التغيير.');
     S.draft = normalize(old.data);
-    touch();
-    S.tab = 'sections';
-    render();
+    touch(); S.tab = 'publish'; render();
     say('استُرجعت النسخة إلى المسودة. احفظها ثم راجعها وانشرها.');
   } catch (e) { say(e.message, 'err'); }
 }
-function normalize(d) { const b = blank(); return { ...b, ...d, sections: d.sections || {}, announcement: d.announcement || b.announcement, daily: d.daily || [], stories: d.stories || [], quiz: d.quiz || [], fatwa: d.fatwa || {} }; }
+function normalize(d) {
+  const b = blank();
+  return { ...b, ...d, sections: d.sections || {}, announcement: d.announcement || b.announcement, update: d.update || b.update, daily: d.daily || [], stories: d.stories || [], quiz: d.quiz || [], fatwa: d.fatwa || {},
+    notifications: d.notifications || {}, reciters: { hide: d.reciters?.hide || [] }, radio: { hide: d.radio?.hide || [], add: d.radio?.add || [] } };
+}
 
 async function save() {
   try {
     say('جارٍ الحفظ…');
-    S.draftSha = await writeFile('draft.json', S.draft, S.draftSha, 'حفظ مسودة: ' + (changes().join('، ') || 'بدون فرق'));
-    S.dirty = false;
-    say('حُفظت المسودة. لم يصل شيء إلى المستخدمين بعد.', 'ok');
+    if (S.dirty) {
+      const { version, publishedAt, publishedBy, reviewedBy, ...rest } = S.draft;
+      S.draftSha = await writeFile(CONTENT_REPO, 'draft.json', { version, ...rest }, S.draftSha, 'حفظ مسودة: ' + (changes().join('، ') || 'بدون فرق'));
+      S.dirty = false;
+    }
+    for (const f of [...S.opsDirty]) {
+      S.opsSha[f] = await writeFile(OPS_REPO, f + '.json', S.ops[f], S.opsSha[f], 'تحديث ' + f + ' من لوحة التحكم');
+      S.opsDirty.delete(f);
+    }
+    say('حُفظ. لم يصل شيء إلى المستخدمين.', 'ok');
     render();
   } catch (e) { say(e.message, 'err'); }
 }
-const TAB = { sections: tabSections, notice: tabNotice, daily: tabDaily, stories: tabStories, quiz: tabQuiz, fatwa: tabFatwa, publish: tabPublish, log: tabLog };
+const TAB = { home: tabHome, sections: tabSections, notice: tabNotice, update: tabUpdate, daily: tabDaily, stories: tabStories, quiz: tabQuiz, fatwa: tabFatwa, notifs: tabNotifs,
+  reciters: tabReciters, radio: tabRadio, scholars: tabScholars, sources: tabSources, releases: tabReleases, marketing: tabMarketing, timeline: tabTimeline, pipelines: tabPipelines, publish: tabPublish, log: tabLog };
+function go(tab) { S.tab = tab; S.pick = null; render(); window.scrollTo(0, 0); }
 
 function render() {
   const app = document.getElementById('app');
   if (!S.draft) return renderLogin(app);
   app.replaceChildren(
-    h('header', { class: 'top' }, h('h1', {}, 'إدارة رفيق الطاعة'), h('span', { class: 'status' }, 'المنشور: الإصدار ' + (S.live?.version || 0)),
+    h('header', { class: 'top' }, h('h1', {}, 'لوحة تحكم رفيق الطاعة'),
+      h('span', { class: 'status' }, 'المنشور: ' + (S.live?.version || 0) + ' · ' + S.user + ' (' + (S.role === 'publisher' ? 'ناشر' : 'محرر') + ')'),
       h('button', { class: 'btn', style: 'background:transparent;color:#FBF6E9;border-color:#E9C877', onclick: () => { sessionStorage.removeItem('t'); location.reload(); } }, 'خروج')),
-    h('nav', { 'aria-label': 'أقسام الإدارة' }, TABS.map(([id, name]) => h('button', { class: S.tab === id ? 'on' : '', 'data-tab': id, onclick: () => { S.tab = id; S.pick = null; render(); } }, name))),
-    h('main', {}, TAB[S.tab]()),
-    h('div', { class: 'bar' }, h('span', { class: 'msg ' + S.msgKind, id: 'msg' }, S.msg || (S.dirty ? 'تعديلات غير محفوظة' : 'لا توجد تعديلات جديدة')),
-      h('button', { class: 'btn primary', id: 'save', disabled: !S.dirty, onclick: save }, 'احفظ المسودة')));
+    h('div', { class: 'layout' },
+      h('nav', { class: 'side', 'aria-label': 'أقسام اللوحة' }, NAV.map(([g, tabs]) => [g ? h('div', { class: 'group' }, g) : null, tabs.map(([id, name]) => h('button', { class: S.tab === id ? 'on' : '', 'data-tab': id, onclick: () => go(id) }, name))])),
+      h('main', {}, TAB[S.tab]())),
+    h('div', { class: 'bar' }, h('span', { class: 'msg ' + S.msgKind, id: 'msg' }, S.msg || (S.dirty || S.opsDirty.size ? 'تعديلات غير محفوظة' : 'لا توجد تعديلات جديدة')),
+      h('button', { class: 'btn primary', id: 'save', disabled: !(S.dirty || S.opsDirty.size), onclick: save }, 'احفظ')));
 }
 function renderLogin(app, error) {
   const t = h('input', { type: 'password', id: 'token', autocomplete: 'off' });
   const err = h('p', { class: 'notice err', hidden: !error }, error || '');
-  const go = async (e) => {
+  const goIn = async (e) => {
     e.preventDefault();
     err.hidden = true;
     S.token = t.value.trim();
     try { await open(); sessionStorage.setItem('t', S.token); render(); } catch (x) { S.token = null; err.textContent = x.message; err.hidden = false; }
   };
-  app.replaceChildren(h('form', { class: 'login', onsubmit: go }, h('h1', {}, 'إدارة رفيق الطاعة'),
-    h('p', { class: 'hint' }, 'ادخل بمفتاح GitHub الخاص بمستودع المحتوى. يُحفظ المفتاح في هذه الجلسة فقط، ويُرسل إلى GitHub وحده.'),
+  app.replaceChildren(h('form', { class: 'login', onsubmit: goIn }, h('h1', {}, 'لوحة تحكم رفيق الطاعة'),
+    h('p', { class: 'hint' }, 'ادخل بمفتاح GitHub المحدود (fine-grained) الذي يصل إلى مستودعي المحتوى والتشغيل. يبقى المفتاح في هذه النافذة فقط، ولا يُرسل إلا إلى GitHub.'),
     h('label', {}, 'مفتاح GitHub', t), err, h('button', { class: 'btn primary', id: 'login' }, 'دخول')));
 }
 async function open() {
-  const [draft, live] = await Promise.all([readFile('draft.json'), readFile('content.json')]);
+  const [draft, live, preview, repo] = await Promise.all([readFile(CONTENT_REPO, 'draft.json'), readFile(CONTENT_REPO, 'content.json'), readFile(CONTENT_REPO, 'preview.json'), gh(CONTENT_REPO, '')]);
   if (!live.sha && !draft.sha) throw new Error('لم أجد مستودع المحتوى، أو أن المفتاح لا يصل إليه.');
-  S.live = live.data; S.liveSha = live.sha; S.draftSha = draft.sha;
+  if (!repo?.permissions?.push) throw new Error('المفتاح يقرأ فقط ولا يستطيع الحفظ. أعطه صلاحية Contents: Read and write.');
+  // Only the repository's owner or an admin publishes to users; anyone else with write access is an editor.
+  S.role = repo.permissions.admin || repo.permissions.maintain ? 'publisher' : 'editor';
+  S.live = live.data; S.liveSha = live.sha; S.draftSha = draft.sha; S.preview = preview.data; S.previewSha = preview.sha;
   S.draft = normalize(draft.data || live.data || blank());
+  try { S.user = (await (await fetch(API_BASE + '/user', { headers: { Authorization: 'Bearer ' + S.token } })).json()).login || 'المالك'; } catch { S.user = 'المالك'; }
+  S.catalog = await fetch('catalog.json', { cache: 'no-store' }).then((r) => r.json()).catch(() => null);
+  await refreshChecks();
+  try {
+    const files = await Promise.all(OPS_FILES.map((f) => readFile(OPS_REPO, f + '.json')));
+    OPS_FILES.forEach((f, i) => { S.ops[f] = files[i].data; S.opsSha[f] = files[i].sha; });
+    S.ops.planned ??= { items: [] };
+    S.opsOk = !!S.ops.releases;
+  } catch { S.opsOk = false; }
 }
-window.addEventListener('beforeunload', (e) => { if (S.dirty) e.preventDefault(); });
+window.addEventListener('beforeunload', (e) => { if (S.dirty || S.opsDirty.size) e.preventDefault(); });
 (async () => {
   const saved = sessionStorage.getItem('t');
   if (saved) { S.token = saved; try { await open(); } catch (x) { S.token = null; sessionStorage.removeItem('t'); } }

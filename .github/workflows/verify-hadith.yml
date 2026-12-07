@@ -1,0 +1,28 @@
+# Checks every hadith added from the dashboard against dorar.net, then saves the result for the dashboard to show.
+name: verify hadith
+on:
+  push:
+    branches: [main]
+    paths: [draft.json, preview.json, content.json]
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: verify-hadith
+  cancel-in-progress: false
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/verify_hadith.py
+      - name: Save the result
+        run: |
+          git config user.name "rafiq-hadith-check"
+          git config user.email "actions@users.noreply.github.com"
+          git add hadith-checks.json
+          git diff --cached --quiet && exit 0
+          git commit -m "تحقق الدرر من أحاديث اليوم"
+          for i in 1 2 3; do git pull --rebase -q && git push && exit 0; sleep 5; done
+          exit 1
