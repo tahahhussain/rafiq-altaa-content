@@ -1,11 +1,11 @@
 {
- "version": 4,
+ "version": 5,
  "sections": {},
  "announcement": {
-  "on": true,
-  "id": "qa-test-1",
-  "title": "تجربة QA",
-  "body": "رسالة اختبار مؤقتة للمعاينة فقط، تُحذف بعد قليل."
+  "on": false,
+  "id": "",
+  "title": "",
+  "body": ""
  },
  "daily": [],
  "stories": [],
