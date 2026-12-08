@@ -78,6 +78,25 @@
   .phone .tiles { display:grid; grid-template-columns:repeat(3,1fr); gap:6px }
   .phone .tile { background:var(--surface); border:1px solid var(--border); border-radius:10px; padding:8px 4px; font-size:11px; text-align:center; min-height:46px; display:grid; place-items:center }
   .phone .notif { background:#fff; border-radius:12px; padding:8px 10px; font-size:12px; box-shadow:0 1px 3px #0002 }
+  .msec { background:var(--surface); border:1px solid var(--border); border-radius:16px; padding:0; min-width:0 }
+  .msec > summary { list-style:none; cursor:pointer; padding:14px 16px; display:grid; gap:6px }
+  .msec > summary::-webkit-details-marker { display:none }
+  .msec > summary h3::before { content:"◂ "; color:var(--gold) }
+  .msec[open] > summary h3::before { content:"▾ " }
+  .msec .body { padding:0 16px 16px; display:grid; gap:12px }
+  .msub { border-top:1px solid var(--border); padding-top:12px; display:grid; gap:8px }
+  .msub h4 { margin:0; font-size:15px }
+  .counts { display:flex; flex-wrap:wrap; gap:6px }
+  .counts span { background:#F3EEE1; border-radius:8px; padding:1px 8px; font-size:13px }
+  .counts b { color:var(--green) }
+  .fields { display:grid; gap:6px }
+  .field { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px }
+  .mgroup { border:1px solid var(--border); border-radius:12px; padding:0 10px }
+  .mgroup > summary { cursor:pointer; padding:8px 0; font-weight:600; font-size:14px; min-height:40px }
+  .mitems { margin:0 0 10px; padding-inline-start:20px; display:grid; gap:4px; font-size:14px; overflow-wrap:anywhere }
+  .mitems .muted { display:block }
+  .files { font-size:12px; color:var(--muted); direction:ltr; text-align:left; overflow-wrap:anywhere }
+  mark { background:#FFE7A3; color:inherit; border-radius:3px }
   [hidden] { display:none !important }
 </style>
 </head>
@@ -92,7 +111,7 @@ const SECTION_NAMES = { quran:'القرآن الكريم', radio:'إذاعة ا�
 const CATS = [['quran','القرآن'],['prophets','الأنبياء'],['seerah','السيرة'],['fiqh','الفقه'],['general','ثقافة إسلامية']];
 const LIMITS = { label:40, nTitle:80, nBody:400, text:600, source:80, lesson:200, q:300, opt:120, answer:6000, notifTitle:60, notifBody:200, upTitle:80, upBody:300 };
 const NAV = [
-  ['', [['home','الرئيسية']]],
+  ['الرئيسية', [['home','نظرة عامة'],['map','خريطة التطبيق']]],
   ['المحتوى', [['sections','أقسام الرئيسية'],['notice','الإعلان'],['update','رسالة التحديث'],['daily','حديث اليوم'],['stories','القصص'],['quiz','المسابقة'],['fatwa','الفتاوى'],['notifs','نصوص الإشعارات']]],
   ['الوسائط', [['reciters','القرّاء'],['radio','الإذاعة'],['scholars','العلماء والفيديو']]],
   ['التشغيل', [['sources','المصادر والخدمات'],['releases','الإصدارات'],['marketing','التسويق'],['timeline','الخط الزمني'],['pipelines','خطوط العمل']]],
@@ -106,7 +125,7 @@ const DYNAMIC_NOTIFS = ['hadith', 'whiteDays', 'occasions', 'suhoor'];
 const OPS_FILES = ['releases','sources','marketing','pipelines','planned','timeline-done','hadith-checks'];
 
 const S = { token:null, user:null, role:'editor', tab:'home', draft:null, draftSha:null, live:null, liveSha:null, preview:null, previewSha:null, dirty:false,
-  ops:{}, opsSha:{}, opsDirty:new Set(), opsOk:false, catalog:null, questions:null, scholars:null, filter:'', pick:null, deptFilter:'', msg:'', msgKind:'', reach:{}, articles:null, reviewer:'' };
+  ops:{}, opsSha:{}, opsDirty:new Set(), opsOk:false, catalog:null, map:null, mapQuery:'', questions:null, scholars:null, filter:'', pick:null, deptFilter:'', msg:'', msgKind:'', reach:{}, articles:null, reviewer:'' };
 const blank = () => ({ version:1, sections:{}, announcement:{ on:false, id:'', title:'', body:'' }, update:{ on:false, minVersion:'', title:'', body:'' },
   daily:[], stories:[], quiz:[], fatwa:{}, notifications:{}, reciters:{ hide:[] }, radio:{ hide:[], add:[] } });
 
@@ -186,7 +205,8 @@ function tabHome() {
       stat(cards.filter((c) => c.stage !== 'done').length, 'مهام مفتوحة في خطوط العمل', 'pipelines'),
       stat(late.length, 'مهام متأخرة عن موعدها', 'pipelines'),
       stat(cl.filter((c) => c.done).length + ' / ' + cl.length, 'قائمة فحص الإصدار القادم', 'releases'),
-      stat(rel?.play?.testersJoined ?? '—', 'مختبِرون منضمّون في Play', 'releases')),
+      stat(rel?.play?.testersJoined ?? '—', 'مختبِرون منضمّون في Play', 'releases'),
+      stat((S.catalog?.sections || []).length, 'قسمًا في خريطة التطبيق: محتواها وروابطها', 'map')),
     opsNeeded(),
     rel?.play ? h('div', { class: 'card' }, h('h3', {}, 'Google Play'), h('p', { class: 'hint' }, rel.play.track + ' · طلب النشر للجميع: ' + rel.play.productionApplication)) : null,
     late.length ? h('div', { class: 'card' }, h('h3', {}, 'متأخر'), h('ul', {}, late.map((c) => h('li', {}, c.title + ' (' + c.dept + ') — كان موعده ' + fmtDate(c.due))))) : null,
@@ -369,6 +389,91 @@ function tabScholars() {
     h('div', { class: 'card tablewrap' }, h('p', { class: 'hint' }, 'عدد العلماء: ' + list.length),
       h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'العالم'), h('th', {}, 'القناة'), h('th', {}, 'قوائم'))),
         h('tbody', {}, list.map((s) => h('tr', {}, h('td', {}, s.name || s.id, h('div', { class: 'muted' }, [s.category, s.region].filter(Boolean).join(' · '))), h('td', {}, s.url ? linkTo(s.url, 'يوتيوب') : ''), h('td', {}, String(Array.isArray(s.playlists) ? s.playlists.length : '')))))))];
+}
+
+/* ================= App map (read-only) ================= */
+/* What is in each section of the app, from catalog-sections.json (written by rafiq-altaa-ops/tools/export_catalog.py).
+   It edits nothing: each field says whether it changes from this panel, from the content site, or only with an app update. */
+const FLAG = { live: ['ok', 'يتغير مباشرة من اللوحة'], site: ['gray', 'يتغير من موقع المحتوى بأداة'], app: ['', 'يحتاج تحديث للتطبيق'], locked: ['err', 'لا يُعدَّل أبدًا'] };
+const tabName = (id) => { for (const [, tabs] of NAV) for (const [t, name] of tabs) if (t === id) return name; return id; };
+function hl(text, q) {
+  if (!q) return text;
+  const i = norm(text).indexOf(q);
+  // norm() keeps one character per letter except removed marks, so only highlight when lengths match.
+  if (i < 0 || norm(text).length !== text.length) return text;
+  return [text.slice(0, i), h('mark', {}, text.slice(i, i + q.length)), text.slice(i + q.length)];
+}
+function mapField(f) {
+  const [cls, label] = FLAG[f.flag] || FLAG.app;
+  return h('div', { class: 'field' }, h('span', { class: 'chip ' + cls }, label), h('span', {}, f.name + (f.from ? ' (من الإصدار ' + f.from + ')' : '')),
+    f.tab ? h('button', { class: 'btn sm', onclick: () => go(f.tab) }, (f.flag === 'live' ? 'عدّل في «' : 'افتح «') + tabName(f.tab) + '» ←') : null);
+}
+function mapItems(items, q) {
+  return h('ol', { class: 'mitems' }, items.map((x) => h('li', {}, x.u ? h('a', { href: x.u, target: '_blank', rel: 'noopener noreferrer' }, hl(x.t, q)) : hl(x.t, q), x.d ? h('span', { class: 'muted' }, hl(x.d, q)) : null)));
+}
+function mapGroup(g, q) {
+  const hits = q ? g.items.filter((x) => norm(x.t + ' ' + (x.d || '')).includes(q)) : g.items;
+  if (q && !hits.length) return null;
+  const el = h('details', { class: 'mgroup', open: !!q }, h('summary', {}, g.title + ' (' + (q ? hits.length + ' من ' : '') + g.items.length + ')'));
+  // Long lists are built on first open, so the page stays light.
+  if (q) el.append(mapItems(hits.slice(0, 300), q));
+  else el.addEventListener('toggle', () => { if (el.open && el.children.length === 1) el.append(mapItems(g.items, '')); });
+  return el;
+}
+function mapSub(sub, q) {
+  const subHit = q && norm(sub.name).includes(q);
+  const groups = sub.groups.map((g) => mapGroup(g, subHit ? '' : q)).filter(Boolean);
+  const links = (sub.links || []).filter((x) => !q || subHit || norm(x.t + ' ' + (x.d || '')).includes(q));
+  if (q && !subHit && !groups.length && !links.length) return null;
+  return h('div', { class: 'msub' },
+    h('h4', {}, hl(sub.name, q)),
+    sub.counts.length ? h('div', { class: 'counts' }, sub.counts.map((c) => h('span', {}, h('b', {}, c.n.toLocaleString('en-US')), ' ' + c.label))) : null,
+    h('div', { class: 'fields' }, sub.fields.map(mapField)),
+    groups,
+    links.length ? h('div', {}, h('div', { class: 'muted' }, 'الروابط والمصادر'), mapItems(links, q)) : null,
+    h('div', { class: 'files' }, sub.screen + (sub.files.length ? ' · ' + sub.files.map((f) => f.path + (f.kb ? ' (' + f.kb + ' KB)' : '')).join(' · ') : '')));
+}
+function mapSection(sec, q) {
+  const nameHit = q && norm(sec.name).includes(q);
+  const subs = sec.subs.map((x) => mapSub(x, nameHit ? '' : q)).filter(Boolean);
+  if (q && !nameHit && !subs.length) return null;
+  const o = sec.order ? S.draft?.sections?.[sec.id] : null;
+  const total = sec.subs.map((x) => x.counts[0]).filter(Boolean).map((c) => c.n.toLocaleString('en-US') + ' ' + c.label).join(' · ');
+  const flags = [...new Set(sec.subs.flatMap((x) => x.fields.map((f) => f.flag)).concat((sec.fields || []).map((f) => f.flag)))];
+  return h('details', { class: 'msec', open: !!q },
+    h('summary', {},
+      h('div', { class: 'row' }, h('h3', { class: 'grow' }, hl(sec.name, q), sec.order ? h('span', { class: 'muted' }, ' · الترتيب الأصلي ' + sec.order) : null),
+        o?.hidden ? h('span', { class: 'chip err' }, 'مخفي في المسودة') : null, o?.label ? h('span', { class: 'chip ok' }, 'اسمه في المسودة: ' + o.label) : null),
+      h('div', { class: 'muted' }, sec.subs.map((x) => x.name).join(' · ')),
+      total ? h('div', { class: 'counts' }, h('span', {}, total)) : null,
+      h('div', { class: 'row' }, flags.map((f) => h('span', { class: 'chip ' + (FLAG[f] || FLAG.app)[0] }, (FLAG[f] || FLAG.app)[1])))),
+    h('div', { class: 'body' }, (sec.fields || []).map(mapField), subs));
+}
+function mapBody() {
+  const q = norm(S.mapQuery.trim());
+  // Same order as the tiles on the app's home screen.
+  const all = [...[...S.map.sections].sort((x, y) => (x.order || 99) - (y.order || 99)), ...S.map.extra];
+  const shown = all.map((x) => mapSection(x, q)).filter(Boolean);
+  return [q ? h('p', { class: 'hint' }, shown.length ? 'أقسام فيها نتائج: ' + shown.length : 'لا نتائج. جرّب كلمة أقصر.') : null, shown];
+}
+function tabMap() {
+  if (!S.map) {
+    fetch(S.catalog?.map || 'catalog-sections.json', { cache: 'no-store' }).then((r) => r.json()).then((x) => { S.map = x; if (S.tab === 'map') render(); }).catch(() => { S.map = { error: true }; if (S.tab === 'map') render(); });
+    return [h('h2', {}, 'خريطة التطبيق'), h('p', { class: 'hint' }, 'جارٍ التحميل…')];
+  }
+  if (S.map.error) return [h('h2', {}, 'خريطة التطبيق'), h('div', { class: 'notice err' }, 'تعذّر تحميل catalog-sections.json. شغّل tools/export_catalog.py في مستودع التشغيل ثم انشر الملف.')];
+  const box = h('div', { class: 'grid', style: 'grid-template-columns:1fr' }, mapBody());
+  const search = h('input', { type: 'search', placeholder: 'ابحث في كل الأقسام: سورة، قارئ، محطة، قصة، باب، رابط…', value: S.mapQuery, 'aria-label': 'بحث في خريطة التطبيق',
+    oninput: (e) => { S.mapQuery = e.target.value; box.replaceChildren(...mapBody().flat().filter(Boolean)); } });
+  const m = S.map, live = Object.values(m.live || {}).filter((f) => f.flag === 'live');
+  return [h('h2', {}, 'خريطة التطبيق'),
+    h('p', { class: 'hint' }, 'كل قسم في التطبيق: شاشاته وملفاته وأعداده وعناوين عناصره وروابطه. هذه الصفحة للعرض فقط ولا تغيّر شيئًا. نص القرآن والتفسير لا يُعرض هنا ولا يُعدَّل.'),
+    h('div', { class: 'card' },
+      h('div', { class: 'row' }, Object.values(FLAG).map(([cls, label]) => h('span', { class: 'chip ' + cls }, label))),
+      h('p', { class: 'hint' }, 'ما يتغير مباشرة من اللوحة يصل للهواتف بعد «انشر للمستخدمين». ما يحتاج تحديثًا مدمج في التطبيق، ويتغير بإصدار جديد فقط.'),
+      h('div', { class: 'row' }, h('span', { class: 'muted' }, 'يتغير مباشرة:'), live.map((f) => h('button', { class: 'btn sm', onclick: () => go(f.tab) }, tabName(f.tab))))),
+    h('p', { class: 'muted' }, 'مأخوذة من مصادر التطبيق (نسخة ' + (m.sourceVersion || '؟') + ') · الإصدار في المتجر ' + (m.appVersion || '؟') + ' · صُدّرت ' + fmtDate(m.exportedAt)),
+    search, box];
 }
 
 /* ================= Ops ================= */
@@ -607,7 +712,7 @@ async function save() {
     render();
   } catch (e) { say(e.message, 'err'); }
 }
-const TAB = { home: tabHome, sections: tabSections, notice: tabNotice, update: tabUpdate, daily: tabDaily, stories: tabStories, quiz: tabQuiz, fatwa: tabFatwa, notifs: tabNotifs,
+const TAB = { home: tabHome, map: tabMap, sections: tabSections, notice: tabNotice, update: tabUpdate, daily: tabDaily, stories: tabStories, quiz: tabQuiz, fatwa: tabFatwa, notifs: tabNotifs,
   reciters: tabReciters, radio: tabRadio, scholars: tabScholars, sources: tabSources, releases: tabReleases, marketing: tabMarketing, timeline: tabTimeline, pipelines: tabPipelines, publish: tabPublish, log: tabLog };
 function go(tab) { S.tab = tab; S.pick = null; render(); window.scrollTo(0, 0); }
 
