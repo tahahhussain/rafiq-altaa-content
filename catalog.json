@@ -1,8 +1,9 @@
 {
- "exportedAt": "2026-12-09T02:23:35",
+ "exportedAt": "2026-12-11T01:41:25",
  "appVersion": "1.0.4",
  "sections": [
   "quran",
+  "taat",
   "radio",
   "prayer",
   "qibla",
@@ -10,14 +11,13 @@
   "hadith",
   "stories",
   "fiqh",
+  "zakat",
   "calendar",
   "debates",
-  "ilm",
   "scholars",
+  "ilm",
   "quiz",
-  "kids",
-  "taat",
-  "zakat"
+  "kids"
  ],
  "radio": [
   {

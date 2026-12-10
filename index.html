@@ -215,20 +215,44 @@ function tabHome() {
 }
 
 /* ================= Content ================= */
-function tabSections() {
-  const d = S.draft;
+/* The home tiles as the app would show them: its default order is catalog.sections, and a tile with an order takes that place. */
+function homeOrder(sections) {
   const ids = S.catalog?.sections || Object.keys(SECTION_NAMES);
-  const rows = ids.map((id, i) => {
-    const name = SECTION_NAMES[id] || id;
-    const s = (d.sections[id] ??= {});
+  return ids.map((id, i) => ({ id, pos: sections[id]?.order ?? i + 1 })).sort((a, b) => a.pos - b.pos).map((x) => x.id);
+}
+/* Only real changes are kept, so opening the tab, or undoing an edit, is not a change. */
+function setSection(id, patch) {
+  const next = { ...(S.draft.sections[id] || {}), ...patch };
+  for (const k of Object.keys(next)) if (next[k] === undefined || next[k] === false || next[k] === '') delete next[k];
+  if (Object.keys(next).length) S.draft.sections[id] = next; else delete S.draft.sections[id];
+}
+function moveSection(id, to) {
+  const list = homeOrder(S.draft.sections), from = list.indexOf(id);
+  if (to < 0 || to >= list.length || to === from) return;
+  list.splice(to, 0, ...list.splice(from, 1));
+  // Every tile gets its place: two tiles with the same number would keep their old order in the app.
+  const ids = S.catalog?.sections || Object.keys(SECTION_NAMES);
+  const isDefault = list.every((x, i) => x === ids[i]);
+  list.forEach((x, i) => setSection(x, { order: isDefault ? undefined : i + 1 }));
+  touch(); render();
+  document.querySelector('[data-move="' + id + '"]')?.focus();
+}
+function tabSections() {
+  const d = S.draft, list = homeOrder(d.sections);
+  const rows = list.map((id, i) => {
+    const name = SECTION_NAMES[id] || id, s = d.sections[id] || {};
     return h('tr', {},
+      h('td', {}, h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:4px' },
+        h('select', { 'data-move': id, 'aria-label': 'مكان قسم ' + name, style: 'width:70px', onchange: (e) => moveSection(id, Number(e.target.value)) }, list.map((_, n) => h('option', { value: String(n), selected: n === i }, String(n + 1)))),
+        h('button', { class: 'btn sm', 'aria-label': 'قدّم قسم ' + name, disabled: i === 0, onclick: () => moveSection(id, i - 1) }, '↑'),
+        h('button', { class: 'btn sm', 'aria-label': 'أخّر قسم ' + name, disabled: i === list.length - 1, onclick: () => moveSection(id, i + 1) }, '↓'))),
       h('td', {}, name),
-      h('td', {}, h('input', { type: 'text', 'aria-label': 'الاسم الجديد لقسم ' + name, value: s.label ?? '', maxLength: LIMITS.label, placeholder: name, oninput: (e) => { s.label = e.target.value || undefined; touch(); } })),
-      h('td', {}, h('input', { type: 'number', 'aria-label': 'ترتيب قسم ' + name, style: 'width:80px', value: s.order ?? i + 1, min: 1, max: 99, oninput: (e) => { s.order = Number(e.target.value); touch(); } })),
-      h('td', {}, h('input', { type: 'checkbox', 'aria-label': 'إخفاء قسم ' + name, style: 'width:22px;height:22px', checked: !!s.hidden, onchange: (e) => { s.hidden = e.target.checked; touch(); } })));
+      h('td', {}, h('input', { type: 'text', 'aria-label': 'الاسم الجديد لقسم ' + name, style: 'min-width:140px', value: s.label ?? '', maxLength: LIMITS.label, placeholder: name, oninput: (e) => { setSection(id, { label: e.target.value || undefined }); touch(); } })),
+      h('td', {}, h('input', { type: 'checkbox', 'aria-label': 'إخفاء قسم ' + name, style: 'width:22px;height:22px', checked: !!s.hidden, onchange: (e) => { setSection(id, { hidden: e.target.checked }); touch(); } })));
   });
-  return [h('h2', {}, 'أقسام الرئيسية'), h('p', { class: 'hint' }, 'غيّر الأسماء والترتيب، أو أخفِ أي قسم من شبكة الأقسام في الرئيسية.'),
-    h('div', { class: 'card tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'القسم'), h('th', {}, 'الاسم الجديد'), h('th', {}, 'الترتيب'), h('th', {}, 'إخفاء'))), h('tbody', {}, rows)))];
+  const reset = h('button', { class: 'btn', style: 'justify-self:start', disabled: !Object.values(d.sections).some((x) => x.order !== undefined), onclick: () => { list.forEach((id) => setSection(id, { order: undefined })); touch(); render(); } }, 'أعد الترتيب الأصلي');
+  return [h('h2', {}, 'أقسام الرئيسية'), h('p', { class: 'hint' }, 'القائمة بترتيب ظهور الأقسام في التطبيق. حرّك القسم بالأسهم أو اختر مكانه، وغيّر اسمه، أو أخفِه من الرئيسية.'),
+    h('div', { class: 'card tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'المكان'), h('th', {}, 'القسم'), h('th', {}, 'الاسم الجديد'), h('th', {}, 'إخفاء'))), h('tbody', {}, rows))), reset];
 }
 function tabNotice() {
   const a = (S.draft.announcement ??= { on: false, id: '', title: '', body: '' });
@@ -669,12 +693,14 @@ function tabPipelines() {
 }
 
 /* ================= Publish ================= */
+/* Sections in a fixed form, so key order and empty entries never count as a change. */
+const sectionList = (d) => Object.keys(SECTION_NAMES).map((id) => { const x = d.sections[id] || {}; return [id, x.label || '', !!x.hidden, x.order ?? null]; });
 function changes(base) {
   const a = S.draft, b = normalize(base || S.live || blank());
   const n = (x) => Object.keys(x || {}).length;
   const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
   const out = [];
-  if (!same(a.sections, b.sections)) out.push('تعديل على الأقسام');
+  if (!same(sectionList(a), sectionList(b))) out.push('تعديل على الأقسام');
   if (!same(a.announcement, b.announcement)) out.push('تعديل على الإعلان');
   if (!same(a.update, b.update)) out.push('تعديل على رسالة التحديث');
   for (const [k, name] of [['daily', 'أحاديث اليوم'], ['stories', 'القصص'], ['quiz', 'الأسئلة']]) if (!same(a[k], b[k])) out.push(name + ': ' + b[k].length + ' ← ' + a[k].length);
@@ -701,8 +727,7 @@ function problems() {
 /* What the phone shows with the draft: home tiles, the notice, one hadith, the reminders. */
 function phonePreview() {
   const d = S.draft;
-  const ids = S.catalog?.sections || Object.keys(SECTION_NAMES);
-  const tiles = ids.map((id, i) => ({ id, label: d.sections[id]?.label || SECTION_NAMES[id] || id, order: d.sections[id]?.order ?? i + 1, hidden: d.sections[id]?.hidden })).filter((t) => !t.hidden).sort((a, b) => a.order - b.order);
+  const tiles = homeOrder(d.sections).filter((id) => !d.sections[id]?.hidden).map((id) => ({ label: d.sections[id]?.label || SECTION_NAMES[id] || id }));
   const u = d.update?.on && d.update.title ? d.update : null;
   const ann = u || (d.announcement?.on ? d.announcement : null);
   const hd = d.daily[0] || S.catalog?.dailyHadith?.[0];
