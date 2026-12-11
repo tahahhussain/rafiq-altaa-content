@@ -25,7 +25,7 @@
 
 ```json
 "overrides": {
-  "hisn":  { "hide": ["2", "5.3"], "edit": { "1.3": { "count": 3, "was": "أصبحنا وأصبح الملك" } }, "add": [{ "group": "5", "text": "…", "count": 1, "source": "رواه مسلم" }] },
+  "hisn":  { "hide": ["2", "5.3"], "edit": { "2.3": { "count": 3, "was": "باسمك ربي وضعت جنبي" } }, "add": [{ "group": "5", "text": "…", "count": 1, "source": "رواه مسلم" }] },
   "radio": { "hide": ["cairo"], "edit": { "saudi": { "url": "https://…" } }, "add": [{ "id": "xabc", "name": "…", "url": "https://…" }] }
 }
 ```
@@ -36,7 +36,7 @@
 
 | المجموعة | المعرّف | حقول التعديل | الإضافة (المطلوب بنجمة) |
 |---|---|---|---|
-| `hisn` حصن المسلم | `5` باب، `5.3` ذكر | title, text, count | group*, text*, count, source |
+| `hisn` حصن المسلم (من الباب 2؛ الباب 1 هو أذكار الصباح والمساء) | `5` باب، `5.3` ذكر | title, text, count | group*, text*, count, source |
 | `adhkar` الصباح والمساء | `m.3`، `e.3` | text, target, source, note | group*, text*, source*, target, note |
 | `duas` الأدعية، `ruqyah` الرقية | `rizq` باب، `rizq.2` عنصر | title, about, text, source, note | group*, text*, source*, note |
 | `nawawi`، `qudsi` | رقم الحديث | title, source, text | لا |
