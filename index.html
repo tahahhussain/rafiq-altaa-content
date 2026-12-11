@@ -115,6 +115,7 @@ const NAV = [
   ['المحتوى', [['sections','أقسام الرئيسية'],['notice','الإعلان'],['update','رسالة التحديث'],['daily','حديث اليوم'],['stories','القصص'],['quiz','المسابقة'],['fatwa','الفتاوى'],['notifs','نصوص الإشعارات']]],
   ['الوسائط', [['reciters','القرّاء'],['radio','الإذاعة'],['scholars','العلماء والفيديو']]],
   ['التشغيل', [['sources','المصادر والخدمات'],['releases','الإصدارات'],['marketing','التسويق'],['timeline','الخط الزمني'],['pipelines','خطوط العمل']]],
+  ['قادم في 1.2', [['v12items','محتوى الأقسام'],['v12home','تصميم الرئيسية']]],
   ['النشر', [['publish','المعاينة والنشر'],['log','السجل والرجوع']]],
 ];
 /* For a local test only: on localhost, ?api=http://127.0.0.1:PORT points the panel at a fake GitHub (tools/mock_github.py). */
@@ -127,7 +128,7 @@ const OPS_FILES = ['releases','sources','marketing','pipelines','planned','timel
 const S = { token:null, user:null, role:'editor', tab:'home', draft:null, draftSha:null, live:null, liveSha:null, preview:null, previewSha:null, dirty:false,
   ops:{}, opsSha:{}, opsDirty:new Set(), opsOk:false, catalog:null, map:null, mapQuery:'', questions:null, scholars:null, filter:'', pick:null, deptFilter:'', msg:'', msgKind:'', reach:{}, articles:null, reviewer:'' };
 const blank = () => ({ version:1, sections:{}, announcement:{ on:false, id:'', title:'', body:'' }, update:{ on:false, minVersion:'', title:'', body:'' },
-  daily:[], stories:[], quiz:[], fatwa:{}, notifications:{}, reciters:{ hide:[] }, radio:{ hide:[], add:[] } });
+  daily:[], stories:[], quiz:[], fatwa:{}, notifications:{}, reciters:{ hide:[] }, radio:{ hide:[], add:[] }, overrides:{}, home:{ order:[], tiles:{} } });
 
 function h(tag, props, ...kids) {
   const el = document.createElement(tag);
@@ -436,12 +437,12 @@ const CAPS_LIVE = [
 const CAPS_APP = [
   ['نص القرآن وخط المصحف والتفاسير ومعاني الكلمات', 'لا يُعدَّل أبدًا، لا من اللوحة ولا في المرحلة القادمة، حماية للنص.'],
   ['التلاوات والقرّاء الجدد، والمحطات المدمجة وروابطها', 'إضافة قارئ أو تعديل رابط محطة مدمجة تحتاج إصدارًا. الإخفاء وإضافة محطة متاحان من اللوحة.'],
-  ['الأذكار وحصن المسلم والأدعية والرقية والسبحة', 'مدمجة في التطبيق.'],
-  ['الأربعون النووية والأحاديث القدسية وأحاديث اليوم المدمجة', 'مدمجة. اللوحة تضيف أحاديث يوم جديدة فقط.'],
-  ['القصص والسيرة والمناظرات والعلم والإيمان', 'مدمجة. اللوحة تضيف قصصًا قصيرة فقط.'],
-  ['الفقه الميسّر وأسئلة الفتاوى نفسها', 'مدمجة. اللوحة تكتب إجابات للأسئلة الموجودة فقط.'],
+  ['الأذكار وحصن المسلم والأدعية والرقية والسبحة', 'مدمجة في التطبيق. إخفاؤها وتعديلها والإضافة إليها تُجهَّز الآن في «محتوى الأقسام» وتعمل من 1.2 (عدا السبحة).'],
+  ['الأربعون النووية والأحاديث القدسية وأحاديث اليوم المدمجة', 'مدمجة. اللوحة تضيف أحاديث يوم جديدة. تعديل عناوين الأربعين والقدسية ونصوصها وإخفاؤها يُجهَّز في «محتوى الأقسام» ويعمل من 1.2.'],
+  ['القصص والسيرة والمناظرات والعلم والإيمان', 'مدمجة. اللوحة تضيف قصصًا قصيرة. إخفاء القصص والمناظرات وتعديل أسمائها ومصادرها يُجهَّز في «محتوى الأقسام» ويعمل من 1.2. حلقات العلم والإيمان تبقى بإصدار.'],
+  ['الفقه الميسّر وأسئلة الفتاوى نفسها', 'مدمجة. اللوحة تكتب إجابات للأسئلة الموجودة. إخفاء كتب الفقه وأبوابه وتعديل عناوينها يُجهَّز في «محتوى الأقسام» ويعمل من 1.2.'],
   ['المواقيت والمدن وطرق الحساب وأصوات الأذان، والقبلة، والتقويم والمناسبات، والزكاة، وطاعاتي، والألعاب', 'مدمجة، وتعمل بلا إنترنت.'],
-  ['شكل الشاشات والأيقونات والألوان والخطوط، ومواعيد التذكيرات الافتراضية، والكود', 'تحتاج إصدارًا جديدًا. سجّلها بطاقةً في «خطوط العمل».'],
+  ['شكل الشاشات والأيقونات والألوان والخطوط، ومواعيد التذكيرات الافتراضية، والكود', 'تحتاج إصدارًا جديدًا. سجّلها بطاقةً في «خطوط العمل». ترتيب بلاطات الرئيسية وحجمها وأيقونتها ولونها تُجهَّز في «تصميم الرئيسية» وتعمل من 1.2.'],
 ];
 const E = 'محرر وناشر', P = 'الناشر فقط';
 const CAPS_TABS = [
@@ -465,11 +466,13 @@ const CAPS_TABS = [
   ['timeline', 'ops', 'ما تم وما هو مخطط، مرتبًا بالشهر.', 'إضافة بند مخطط بتاريخه. «ما تم» يأتي من ملفات التوثيق بأداة.', '«احفظ» يكتب في المستودع الخاص.', E],
   ['pipelines', 'ops', 'خطوط العمل لكل قسم: فكرة ← تحرير ← مراجعة ← نشر ← تم.', 'إضافة بطاقة، وتحريكها، وموعدها وقسمها.', '«احفظ» يكتب في المستودع الخاص.', E],
   ['publish', 'now', 'مقارنة المسودة بالمنشور، والأخطاء التي تمنع النشر، ومعاينة هاتف.', '«انشر للمعاينة»: يكتب preview.json لهواتف وضع المعاينة فقط (يحتاج 1.1.0). «انشر للمستخدمين»: يكتب content.json بعد اسم المراجِع الشرعي وتأكيد المراجعة.', 'يصل للمستخدمين خلال نحو 10 دقائق، عند فتح التطبيق التالي أو خلال 6 ساعات لمن تطبيقه مفتوح.', 'المعاينة: ' + E + '. النشر: ' + P],
+  ['v12items', 'v12', 'عناصر الأقسام المدمجة: حصن المسلم، والأذكار، والأدعية، والرقية، والأربعون، والقدسية، والقصص، وقصص قصيرة، والمناظرات، والفقه، والعلماء، والإذاعة.', 'إخفاء أي عنصر، وتعديل حقوله المسموحة، وإضافة عناصر في حصن المسلم والأذكار والأدعية والرقية والعلماء والإذاعة. نص فيه آيات ﴿ ﴾ لا يُعدَّل، والآية تُعرض من المصحف المدمج.', '«احفظ» يكتبه في المسودة فقط. كل نص حديث أو ذكر معدّل أو مضاف يمر على الدرر قبل «انشر للمعاينة». «انشر للمستخدمين» لا يحمله قبل صدور 1.2.', E],
+  ['v12home', 'v12', 'بلاطات أقسام الرئيسية كما ستظهر في 1.2، مع معاينة هاتف.', 'الترتيب (بالأسهم أو السحب)، والحجم (صغيرة أو كبيرة)، والأيقونة من 18 أيقونة، واللون من 18 لونًا من ألوان الهوية.', '«احفظ» يكتبه في المسودة فقط. يصل بعد صدور 1.2. الاسم والإخفاء يبقيان في «أقسام الرئيسية».', E],
   ['log', 'now', 'كل حفظ ونشر مسجّل في GitHub ولا يُحذف.', '«استرجع للمسودة» على أي نسخة قديمة.', 'الاسترجاع لا ينشر: احفظ، ثم راجع، ثم انشر.', 'الاسترجاع: ' + E + '. النشر: ' + P],
 ];
 const CAPS_NEXT = [
-  ['v12', 'المرحلة ب: تعديل محتوى أي قسم', 'إضافة عناصر وإخفاؤها وتعديلها في كل قسم: الأذكار والأدعية والقصص والفقه والمناظرات والمحطات وغيرها، من اللوحة وبلا إصدار جديد بعد 1.2.', ['نص القرآن والتفسير مقفل ولا يُعدَّل أبدًا.', 'كل حديث يُضاف أو يُعدَّل يمر على الدرر السنية قبل النشر.', 'كل تعديل يمر بالمسودة والمعاينة والنشر والسجل نفسه.']],
-  ['v12', 'المرحلة ج: تصميم الرئيسية', 'ترتيب البلاطات، وحجم كل بلاطة، وأيقونتها من مجموعة ثابتة، ولونها من ألوان الهوية، مع معاينة هاتف قبل النشر.', ['لا تصميم حر: الأشكال والألوان من مجموعة محددة، حماية للتطبيق من شاشة مكسورة أو غير مقروءة.', 'تبدأ بعد صدور 1.1.0.']],
+  ['v12', 'المرحلة ب: تعديل محتوى أي قسم («محتوى الأقسام»)', 'جاهزة في اللوحة للتجهيز الآن: إخفاء عناصر كل قسم وتعديلها والإضافة إليها. تصل للمستخدمين بعد صدور 1.2، بلا إصدار جديد لكل تعديل.', ['نص القرآن والمصحف والتفاسير غير موجود فيها ولا يُعدَّل أبدًا، وأي نص فيه ﴿ ﴾ يُرفض.', 'كل نص حديث أو ذكر يُضاف أو يُعدَّل يمر على الدرر السنية قبل النشر.', 'كل تعديل يمر بالمسودة والمعاينة والنشر والسجل نفسه.', 'بقي: ربط الشاشات في التطبيق 1.2 (وثيقة التسليم).']],
+  ['v12', 'المرحلة ج: تصميم الرئيسية («تصميم الرئيسية»)', 'جاهزة في اللوحة للتجهيز الآن: ترتيب البلاطات، وحجم كل بلاطة، وأيقونتها من مجموعة ثابتة، ولونها من ألوان الهوية، مع معاينة هاتف.', ['لا تصميم حر: الأشكال والألوان من مجموعة محددة، حماية للتطبيق من شاشة مكسورة أو غير مقروءة.', 'بقي: ربط الرئيسية في التطبيق 1.2 (وثيقة التسليم).']],
 ];
 function tabCaps() {
   const tabBtn = (id) => h('button', { class: 'btn sm', onclick: () => go(id) }, tabName(id) + ' ←');
@@ -478,7 +481,7 @@ function tabCaps() {
     h('div', { class: 'card' }, h('div', { class: 'row' }, Object.keys(BADGE).map(badge)),
       h('ul', {}, h('li', {}, '«متاح الآن»: يعمل على كل الإصدارات المنشورة، ومنها 1.0.4 الموجود في المتجر.'),
         h('li', {}, '«يحتاج 1.1.0»: تستطيع تجهيزه ونشره الآن، لكن الهواتف لا تقرؤه إلا بعد تحديثها إلى 1.1.0. الإصدار 1.0.x يقرأ الأقسام والإعلان وحديث اليوم والقصص والمسابقة والفتاوى فقط.'),
-        h('li', {}, '«قادم في 1.2»: غير موجود بعد. خطته في آخر الصفحة.'),
+        h('li', {}, '«قادم في 1.2»: تستطيع تجهيزه الآن في مجموعة «قادم في 1.2» ويُحفظ في المسودة، لكنه لا يصل للمستخدمين قبل صدور 1.2. التفاصيل في آخر الصفحة.'),
         h('li', {}, '«للتشغيل فقط»: بياناتك الخاصة في المستودع الخاص، ولا تصل للتطبيق.'))),
     h('div', { class: 'card' }, h('h3', {}, '1. ما يصل للمستخدمين مباشرة من اللوحة'),
       h('p', { class: 'hint' }, 'بلا تحديث للتطبيق. بعد «انشر للمستخدمين» يصل خلال نحو 10 دقائق، عند فتح التطبيق التالي (أو خلال 6 ساعات لمن تطبيقه مفتوح). لو تعذّر الاتصال يعمل التطبيق بآخر نسخة وصلته، أو بمحتواه المدمج.'),
@@ -692,10 +695,248 @@ function tabPipelines() {
     }))];
 }
 
+/* ================= Coming in 1.2 (draft only) ================= */
+/* Phases B and C: editors for the bundled collections, and the home layout. «احفظ» writes them to draft.json only.
+   The app parses them from 1.2 (src/remote.ts: sanitizeOverrides, sanitizeHome). Until V12_RELEASED is true,
+   «انشر للمستخدمين» leaves them out of content.json; «انشر للمعاينة» carries them, for 1.2 test phones only.
+   The lists marked "same as remote.ts" are checked against the app by rafiq-altaa-ops/tools/test_remote_v3.cjs. */
+const V12_RELEASED = false; // true only once app 1.2 is in the store
+const V12_COLLECTIONS = ["hisn","adhkar","duas","ruqyah","nawawi","qudsi","stories","kids","debates","fiqh","scholars","radio"]; // same as remote.ts OVERRIDE_COLLECTIONS
+const V12_SPEC = {"hisn":{"edit":{"title":120,"text":3000,"count":"int"},"add":{"group":3,"text":3000,"count":"int","source":160},"needs":["group","text"]},"adhkar":{"edit":{"text":3000,"target":"int","source":160,"note":400},"add":{"group":1,"text":3000,"target":"int","source":160,"note":400},"needs":["group","text","source"]},"duas":{"edit":{"title":120,"about":200,"text":3000,"source":160,"note":400},"add":{"group":20,"text":3000,"source":160,"note":400},"needs":["group","text","source"]},"ruqyah":{"edit":{"title":120,"about":200,"text":3000,"source":160,"note":400},"add":{"group":20,"text":3000,"source":160,"note":400},"needs":["group","text","source"]},"nawawi":{"edit":{"title":120,"source":160,"text":6000}},"qudsi":{"edit":{"title":120,"source":160,"text":6000}},"stories":{"edit":{"name":80,"title":160,"source":300,"youtube":200}},"kids":{"edit":{"name":80,"title":160,"source":300,"youtube":200}},"debates":{"edit":{"name":80,"title":160,"source":300,"youtube":200}},"fiqh":{"edit":{"title":120,"about":200}},"scholars":{"edit":{"name":80,"title":200,"url":"url","region":40},"add":{"id":60,"name":80,"title":200,"url":"url","region":40,"category":40},"needs":["id","name","url"]},"radio":{"edit":{"name":80,"about":80,"url":"url"},"add":{"id":40,"name":80,"about":80,"url":"url"},"needs":["id","name","url"]}}; // same as remote.ts OVERRIDE_SPEC (without the id rules)
+const V12_ICONS = ["quran","checklist","radio","mosque","kaaba","hands","book","scroll","scale","coins","calendar","debate","lectern","tv","trophy","heartHome","home","clock"]; // same as remote.ts TILE_ICONS
+const V12_COLORS = {"green":"#166B43","red":"#B91C1C","rose":"#A3164F","blue":"#1D5FBF","teal":"#0F766E","orange":"#B4410C","violet":"#6D28D9","brown":"#94470A","slate":"#374151","amber":"#7A5000","cyan":"#0E6A86","stone":"#57534E","umber":"#5B4636","indigo":"#4338CA","bronze":"#8A4B00","berry":"#9D174D","brand":"#1E5B46","gold":"#B8892E"}; // same as remote.ts TILE_COLORS
+/* The filled tile icons of src/iconsSolid.tsx, as SVG, for the phone preview. Fixed text written here, never user data. */
+const V12_ICON_SVG = {"quran":"<path d=\"M2.5 5.2c3.4-1 6.6-.5 8.8 1.3v11.8c-2.3-1.5-5.4-1.9-8.8-1.1z\" /><path d=\"M21.5 5.2c-3.4-1-6.6-.5-8.8 1.3v11.8c2.3-1.5 5.4-1.9 8.8-1.1z\" /><path d=\"M5 22.2 19 18.6M19 22.2 5 18.6\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" fill=\"none\" />","checklist":"<path fill-rule=\"evenodd\" d=\"M6 3h12a2 2 0 0 1 2 2v15a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm1.6 6.2 1.2-1.2 1.4 1.4 2.8-2.8 1.2 1.2-4 4zm0 6 1.2-1.2 1.4 1.4 2.8-2.8 1.2 1.2-4 4z\" />","radio":"<path fill-rule=\"evenodd\" d=\"M4 9h16a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm12.5 3a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM5 13h5v1.6H5zm0 3h5v1.6H5z\" /><path d=\"M5 8.6 17 3.4\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" />","mosque":"<path d=\"M12 2.6c-.7 1.9-4.6 3.3-4.6 7.1V11h9.2V9.7c0-3.8-3.9-5.2-4.6-7.1z\" /><path fill-rule=\"evenodd\" d=\"M5.5 12h13v9.5h-13zM10.4 21.5v-3.2a1.6 1.6 0 0 1 3.2 0v3.2z\" /><rect x=\"1.8\" y=\"7.5\" width=\"2.4\" height=\"14\" rx=\".6\" /><rect x=\"19.8\" y=\"7.5\" width=\"2.4\" height=\"14\" rx=\".6\" /><path d=\"M3 4.2 4.3 7H1.7zM21 4.2 22.3 7h-2.6z\" />","kaaba":"<path d=\"M3.5 7.2 12 10.6v11L3.5 18z\" /><path d=\"M20.5 7.2 12 10.6v11l8.5-3.6z\" opacity=\".72\" /><path d=\"M3.5 6.2 12 2.6l8.5 3.6L12 9.6z\" opacity=\".45\" /><path d=\"M3.5 10.4 12 13.8l8.5-3.4v1.6L12 15.4 3.5 12z\" fill=\"#FFC531\" />","hands":"<path d=\"M10.8 21.5H6.6v-3.7L3.8 14V7.2a1.3 1.3 0 0 1 2.6 0v4.6h.6V4.6a1.3 1.3 0 0 1 2.6 0v8.6l1.2 2z\" /><path d=\"M13.2 21.5h4.2v-3.7l2.8-3.8V7.2a1.3 1.3 0 0 0-2.6 0v4.6H17V4.6a1.3 1.3 0 0 0-2.6 0v8.6l-1.2 2z\" />","book":"<path fill-rule=\"evenodd\" d=\"M5 2.5h12.5A1.5 1.5 0 0 1 19 4v17.5H6.5A1.5 1.5 0 0 1 5 20zM12 6.4l1.2 2.5 2.7.4-2 1.9.5 2.7L12 12.6l-2.4 1.3.5-2.7-2-1.9 2.7-.4z\" />","scroll":"<path fill-rule=\"evenodd\" d=\"M6 3h11a3 3 0 0 1 3 3v1h-3v12a2.5 2.5 0 0 1-2.5 2.5H6.5A2.5 2.5 0 0 1 4 19v-1h2V5a2 2 0 0 1 0-2zM9 8h5v1.6H9zm0 3.6h5v1.6H9z\" />","scale":"<rect x=\"11\" y=\"3\" width=\"2\" height=\"16\" /><rect x=\"7\" y=\"19\" width=\"10\" height=\"2.5\" rx=\"1\" /><rect x=\"3.5\" y=\"5.5\" width=\"17\" height=\"2\" rx=\"1\" /><path d=\"M2 13.5h6a3 3 0 0 1-6 0zM16 13.5h6a3 3 0 0 1-6 0z\" /><path d=\"M5 7.5 3 13.5h1.5L5 9.5l.5 4H7zM19 7.5l-2 6h1.5l.5-4 .5 4H21z\" />","coins":"<ellipse cx=\"9\" cy=\"6.5\" rx=\"6\" ry=\"2.6\" /><path d=\"M3 8.3c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7v2.4c0 1.5-2.7 2.7-6 2.7s-6-1.2-6-2.7z\" /><ellipse cx=\"15\" cy=\"13.5\" rx=\"6\" ry=\"2.6\" /><path d=\"M9 15.3c0 1.5 2.7 2.7 6 2.7s6-1.2 6-2.7v2.4c0 1.5-2.7 2.7-6 2.7s-6-1.2-6-2.7z\" />","calendar":"<path fill-rule=\"evenodd\" d=\"M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zm9.6 7.2a4 4 0 1 0 2.6 5.6 3.2 3.2 0 0 1-2.6-5.6zM3 8.5h18V10H3z\" /><rect x=\"6.5\" y=\"2\" width=\"2\" height=\"4\" rx=\"1\" /><rect x=\"15.5\" y=\"2\" width=\"2\" height=\"4\" rx=\"1\" />","debate":"<path d=\"M2.5 4h11a1.5 1.5 0 0 1 1.5 1.5v6A1.5 1.5 0 0 1 13.5 13H8l-3.5 3v-3h-2A1.5 1.5 0 0 1 1 11.5v-6A1.5 1.5 0 0 1 2.5 4z\" /><path d=\"M21.5 9h-4.5v4a3 3 0 0 1-3 3h-3v1.5a1.5 1.5 0 0 0 1.5 1.5H16l3.5 3v-3h2a1.5 1.5 0 0 0 1.5-1.5v-7A1.5 1.5 0 0 0 21.5 9z\" opacity=\".7\" />","lectern":"<path d=\"M4 4.5 20 2.5v6L4 10.5z\" /><rect x=\"11\" y=\"10\" width=\"2\" height=\"9\" /><rect x=\"6.5\" y=\"19\" width=\"11\" height=\"2.5\" rx=\"1\" />","tv":"<path fill-rule=\"evenodd\" d=\"M4 6h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2zm6 3.5v6l5-3z\" /><rect x=\"7\" y=\"20\" width=\"10\" height=\"2\" rx=\"1\" />","trophy":"<path fill-rule=\"evenodd\" d=\"M6.5 3h11v6.5a5.5 5.5 0 0 1-11 0zM3 4.5h3V7H5.3c0 1.2.6 2 1.6 2.3l-.4 1.8C4.3 10.6 3 9 3 6.6zM21 4.5h-3V7h.7c0 1.2-.6 2-1.6 2.3l.4 1.8C19.7 10.6 21 9 21 6.6z\" /><rect x=\"11\" y=\"14.5\" width=\"2\" height=\"3.5\" /><rect x=\"7.5\" y=\"18\" width=\"9\" height=\"3.5\" rx=\"1\" />","heartHome":"<path fill-rule=\"evenodd\" d=\"M12 2.8 22 11h-2.5v10h-15V11H2zm0 16.2s4-2.4 4-5.1a2.1 2.1 0 0 0-4-.9 2.1 2.1 0 0 0-4 .9c0 2.7 4 5.1 4 5.1z\" />","home":"<path fill-rule=\"evenodd\" d=\"M12 2.5 22 11h-3v10h-5v-6h-4v6H5V11H2z\" />","clock":"<path fill-rule=\"evenodd\" d=\"M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm-1 4v7l5 3 1-1.7-4-2.3V6z\" />"};
+const V12_ICON_AR = { quran:'مصحف', checklist:'قائمة مهام', radio:'مذياع', mosque:'مسجد', kaaba:'الكعبة', hands:'يدان بالدعاء', book:'كتاب', scroll:'مخطوطة', scale:'ميزان', coins:'عملات', calendar:'تقويم', debate:'حوار', lectern:'منبر', tv:'شاشة', trophy:'كأس', heartHome:'بيت وقلب', home:'بيت', clock:'ساعة' };
+const V12_COLOR_AR = { green:'أخضر', red:'أحمر', rose:'عنابي', blue:'أزرق', teal:'فيروزي', orange:'برتقالي', violet:'بنفسجي', brown:'بني', slate:'رمادي', amber:'كهرماني', cyan:'سماوي', stone:'حجري', umber:'بني داكن', indigo:'نيلي', bronze:'برونزي', berry:'توتي', brand:'أخضر الهوية', gold:'ذهبي' };
+/* Each section's tile today (src/screens/Home.tsx): icon and colour. */
+const V12_TILES = { quran:['quran','green'], taat:['checklist','red'], radio:['radio','rose'], prayer:['mosque','blue'], qibla:['kaaba','teal'], adhkar:['hands','orange'], hadith:['book','violet'], stories:['scroll','brown'], fiqh:['scale','slate'], zakat:['coins','amber'], calendar:['calendar','cyan'], debates:['debate','stone'], scholars:['lectern','umber'], ilm:['tv','indigo'], quiz:['trophy','bronze'], kids:['heartHome','berry'] };
+const V12_NAMES = { hisn:'حصن المسلم', adhkar:'أذكار الصباح والمساء', duas:'الأدعية', ruqyah:'الرقية الشرعية', nawawi:'الأربعون النووية', qudsi:'الأحاديث القدسية', stories:'القصص والسيرة', kids:'قصص قصيرة', debates:'المناظرات', fiqh:'الفقه الميسّر', scholars:'موسوعة العلماء', radio:'الإذاعة' };
+/* Text in these collections is hadith or dhikr: it is checked on dorar.net (tools/verify_hadith.py) before publishing. */
+const V12_HADITH = ['hisn', 'adhkar', 'duas', 'ruqyah', 'nawawi', 'qudsi'];
+const V12_FIELD = { title:'العنوان', text:'النص', count:'عدد المرات', target:'عدد المرات', source:'المصدر', note:'ملاحظة', about:'الوصف', name:'الاسم', youtube:'عبارة البحث في يوتيوب', url:'الرابط (https)', region:'البلد', category:'التصنيف', group:'المكان', id:'المعرّف' };
+const QMARK = /[﴿﴾]/;
+const HTTPS = /^https:\/\/\S+$/;
+const SLUG = /^[a-z0-9-]{1,60}$/;
+const blankHome = () => ({ order: [], tiles: {} });
+
+const v12o = (c) => (S.draft.overrides[c] ??= { hide: [], edit: {}, add: [] });
+const v12Count = (c) => { const o = S.draft.overrides[c]; return o ? o.hide.length + Object.keys(o.edit).length + o.add.length : 0; };
+/* The field an edit's `was` guard is taken from; the app checks the same field (see the 1.2 hand-over doc). */
+const mainField = (f) => ['text', 'title', 'name'].find((k) => k in f) || null;
+/* Empty collections and an empty layout are not kept, so they are never a change. */
+function v12Clean(d) {
+  const overrides = {};
+  for (const [c, o] of Object.entries(d.overrides || {})) if (o.hide.length || Object.keys(o.edit).length || o.add.length) overrides[c] = o;
+  const home = d.home && (d.home.order.length || Object.keys(d.home.tiles).length) ? d.home : null;
+  return { overrides, home };
+}
+const v12Same = (a, b) => JSON.stringify(v12Clean(a)) === JSON.stringify(v12Clean(b));
+
+function v12SetEdit(c, item, key, raw) {
+  const o = v12o(c), kind = V12_SPEC[c].edit[key];
+  const e = (o.edit[item.id] ??= {});
+  const v = kind === 'int' ? (raw === '' ? '' : Number(raw)) : raw;
+  if (v === '' || String(v) === String(item.f[key])) delete e[key]; else e[key] = v;
+  const keys = Object.keys(e).filter((k) => k !== 'was' && k !== 'check');
+  const m = mainField(item.f);
+  if (!keys.length) delete o.edit[item.id];
+  else if (m && !item.q) e.was = String(item.f[m]).slice(0, 60);
+  touch();
+}
+function v12Hide(c, id, on) {
+  const o = v12o(c), i = o.hide.indexOf(id);
+  if (on && i < 0) o.hide.push(id);
+  if (!on && i >= 0) o.hide.splice(i, 1);
+  touch();
+}
+/* Dorar status and buttons for a hadith text, edited or added (the object holds .text and, after a manual check, .check). */
+function v12Dorar(obj) {
+  const st = hadithStatus(obj.text, obj);
+  return h('div', { class: 'row' }, st.chip,
+    h('button', { class: 'btn sm', onclick: () => obj.text?.trim() ? dorarCheck(obj) : say('اكتب النص أولًا.', 'err') }, 'تحقق في الدرر'),
+    h('button', { class: 'btn sm', onclick: () => obj.text?.trim() ? manualCheck(obj) : say('اكتب النص أولًا.', 'err') }, 'تحققت بنفسي'),
+    h('a', { href: '#', onclick: (ev) => { ev.preventDefault(); if (obj.text?.trim()) window.open(dorarUrl(obj.text), '_blank', 'noopener'); } }, 'افتح البحث في الدرر'));
+}
+function v12Input(kind, value, label, onInput) {
+  const long = typeof kind === 'number' && kind > 200;
+  const el = h(long ? 'textarea' : 'input', { ...(long ? {} : { type: kind === 'int' ? 'number' : kind === 'url' ? 'url' : 'text' }), value: value ?? '',
+    ...(typeof kind === 'number' ? { maxLength: kind } : kind === 'url' ? { maxLength: 300, placeholder: 'https://…' } : { min: 1, max: 1000 }), oninput: (ev) => onInput(ev.target.value) });
+  return h('label', {}, label, el);
+}
+function v12ItemBody(c, item) {
+  const spec = V12_SPEC[c].edit, o = S.draft.overrides[c], e = o?.edit[item.id];
+  const out = [h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!o?.hide.includes(item.id), onchange: (ev) => v12Hide(c, item.id, ev.target.checked) }),
+    item.kind === 'group' ? 'إخفاء الباب كله من التطبيق' : 'إخفاء من التطبيق')];
+  if (item.q) out.push(h('div', { class: 'notice' }, 'آية ' + item.ref + ': تُعرض من المصحف المدمج، ونصها لا يُعدَّل أبدًا. يمكن إخفاؤها أو تعديل الملاحظة.'));
+  for (const k of Object.keys(item.f).filter((x) => x in spec)) {
+    const orig = item.f[k];
+    if (k === 'text' && QMARK.test(String(orig))) { out.push(h('div', { class: 'notice' }, 'النص فيه آيات من القرآن، فلا يُعدَّل من اللوحة حماية للنص. يمكن إخفاؤه أو تعديل الحقول الأخرى.')); continue; }
+    out.push(v12Input(spec[k], e?.[k] ?? orig, V12_FIELD[k] || k, (v) => v12SetEdit(c, item, k, v)));
+    if (e && k in e && String(orig)) out.push(h('div', { class: 'muted' }, 'الأصل في التطبيق: ' + String(orig).slice(0, 300)));
+  }
+  if (V12_HADITH.includes(c) && typeof e?.text === 'string') out.push(v12Dorar(e));
+  return out;
+}
+function v12Item(c, item) {
+  const o = S.draft.overrides[c], m = mainField(item.f);
+  const head = item.q ? 'آية ' + item.ref + (item.f.note ? ' — ' + item.f.note : '') : String(item.f[m] ?? item.id).slice(0, 110);
+  const box = h('div', { style: 'display:grid;gap:8px;padding:0 0 12px' });
+  return h('details', { class: 'mgroup', ontoggle: (ev) => { if (ev.target.open && !box.childElementCount) box.append(...v12ItemBody(c, item)); } },
+    h('summary', {}, head, ' ', h('span', { class: 'muted', style: 'display:inline' }, item.id + (item.g ? ' · ' + item.g : '')), ' ',
+      item.kind === 'group' ? h('span', { class: 'chip gray' }, 'باب') : null,
+      o?.hide.includes(item.id) ? h('span', { class: 'chip err' }, 'مخفي') : null,
+      o?.edit[item.id] ? h('span', { class: 'chip ok' }, 'معدّل') : null), box);
+}
+function v12Adds(c) {
+  const spec = V12_SPEC[c].add;
+  if (!spec) return h('p', { class: 'hint' }, 'هذا القسم يُعدَّل ويُخفى فقط، ولا تُضاف إليه عناصر من اللوحة.');
+  const list = S.draft.overrides[c]?.add || [], groups = S.items?.groups?.[c];
+  const fresh = () => { const x = {}; for (const k of Object.keys(spec)) x[k] = spec[k] === 'int' ? 1 : ''; if ('id' in spec) x.id = 'x' + uid(); if (groups) x.group = groups[0][0]; return x; };
+  return h('div', { class: 'card' }, h('h3', {}, 'عناصر مضافة (' + list.length + ')'),
+    h('p', { class: 'hint' }, groups ? 'تُضاف في آخر المكان الذي تختاره.' : 'تُضاف في آخر القائمة.'),
+    h('button', { class: 'btn primary', style: 'justify-self:start', onclick: () => { v12o(c).add.unshift(fresh()); touch(); render(); } }, '+ إضافة'),
+    list.map((x, i) => h('div', { class: 'card', style: 'background:#FBF8F1' },
+      Object.keys(spec).map((k) => k === 'group' && groups
+        ? h('label', {}, V12_FIELD.group, h('select', { onchange: (ev) => { x.group = ev.target.value; touch(); } }, groups.map(([id, name]) => h('option', { value: id, selected: String(x.group) === id }, name))))
+        : v12Input(spec[k], x[k], (V12_FIELD[k] || k) + ((V12_SPEC[c].needs || []).includes(k) ? ' *' : ''), (v) => { x[k] = spec[k] === 'int' ? Number(v) : v; touch(); })),
+      V12_HADITH.includes(c) ? v12Dorar(x) : null,
+      h('button', { class: 'btn danger', style: 'justify-self:start', onclick: () => { list.splice(i, 1); touch(); render(); } }, 'حذف'))));
+}
+function v12Problems() {
+  const p = [];
+  for (const [c, o] of Object.entries(v12Clean(S.draft).overrides)) {
+    const nm = V12_NAMES[c] || c, spec = V12_SPEC[c];
+    const text = (t, obj, where) => {
+      if (QMARK.test(t)) p.push(nm + ' ' + where + ': لا تُكتب آيات بعلامات ﴿ ﴾. الآية تُعرض من المصحف المدمج.');
+      else if (V12_HADITH.includes(c) && hadithStatus(t, obj).status !== 'ok') p.push(nm + ' ' + where + ': النص لم يثبت في الدرر بعد. اضغط «تحقق في الدرر» أو «تحققت بنفسي».');
+    };
+    for (const [id, e] of Object.entries(o.edit)) {
+      if (typeof e.text === 'string') text(e.text, e, '(' + id + ')');
+      if (typeof e.url === 'string' && !HTTPS.test(e.url)) p.push(nm + ' (' + id + '): الرابط يجب أن يبدأ بـ https://');
+    }
+    o.add.forEach((x, i) => {
+      const w = 'المضاف ' + (i + 1), miss = (spec.needs || []).filter((k) => !String(x[k] ?? '').trim());
+      if (miss.length) return p.push(nm + ' ' + w + ': مطلوب ' + miss.map((k) => V12_FIELD[k]).join('، ') + '.');
+      if ('id' in x && !SLUG.test(x.id)) p.push(nm + ' ' + w + ': المعرّف حروف إنجليزية صغيرة وأرقام و- فقط.');
+      if ('url' in x && !HTTPS.test(x.url || '')) p.push(nm + ' ' + w + ': الرابط يجب أن يبدأ بـ https://');
+      if (typeof x.text === 'string' && x.text.trim()) text(x.text, x, w);
+    });
+  }
+  return p;
+}
+const V12_BANNER = () => h('div', { class: 'notice', style: 'font-weight:700' }, 'تجهيز: لا يصل للمستخدمين حتى نسخة 1.2. «احفظ» يكتبه في المسودة فقط، و«انشر للمستخدمين» لا ينقله إلى التطبيق قبل صدور 1.2.');
+function loadItems() {
+  if (S.items || S.itemsLoading) return;
+  S.itemsLoading = true;
+  fetch(S.catalog?.items || 'catalog-items.json', { cache: 'no-store' }).then((r) => r.ok ? r.json() : Promise.reject()).then((x) => { S.items = x; })
+    .catch(() => { S.items = { error: true }; }).finally(() => { S.itemsLoading = false; if (S.tab === 'v12items') render(); });
+}
+function tabV12Items() {
+  const title = h('h2', {}, 'محتوى الأقسام (قادم في 1.2)');
+  if (!S.items) { loadItems(); return [title, V12_BANNER(), h('p', { class: 'hint' }, 'جارٍ تحميل عناصر الأقسام…')]; }
+  if (S.items.error) return [title, V12_BANNER(), h('div', { class: 'notice err' }, 'تعذّر تحميل catalog-items.json. شغّل tools/export_catalog.py في مستودع التشغيل ثم انشر الملف.')];
+  const c = S.v12c && V12_COLLECTIONS.includes(S.v12c) ? S.v12c : (S.v12c = V12_COLLECTIONS[0]);
+  const all = S.items.collections?.[c] || [];
+  const box = h('div', { style: 'display:grid;gap:6px' });
+  const fill = () => {
+    const q = norm(S.v12q || '').trim(), o = S.draft.overrides[c];
+    const hit = all.filter((x) => (!q || norm(x.id + ' ' + (x.g || '') + ' ' + Object.values(x.f).join(' ') + ' ' + (x.ref || '')).includes(q))
+      && (!S.v12changed || o?.hide.includes(x.id) || o?.edit[x.id]));
+    const n = S.v12n || 40;
+    box.replaceChildren(h('p', { class: 'muted' }, hit.length + ' عنصر' + (hit.length > n ? '، يظهر أول ' + n : '')), ...hit.slice(0, n).map((x) => v12Item(c, x)),
+      hit.length > n ? h('button', { class: 'btn', style: 'justify-self:start', onclick: () => { S.v12n = n + 80; fill(); } }, 'اعرض المزيد') : '');
+  };
+  fill();
+  return [title, V12_BANNER(),
+    h('p', { class: 'hint' }, 'اختر القسم، ثم افتح أي عنصر لإخفائه أو تعديل حقوله، أو أضف عناصر جديدة حيث يُسمح. نص القرآن والمصحف والتفاسير غير موجود هنا ولا يُعدَّل أبدًا. كل نص حديث أو ذكر يُعدَّل أو يُضاف يمر على الدرر السنية قبل النشر.'),
+    h('div', { class: 'row' }, V12_COLLECTIONS.map((id) => h('button', { class: 'btn sm' + (id === c ? ' primary' : ''), 'aria-pressed': String(id === c), onclick: () => { S.v12c = id; S.v12q = ''; S.v12n = 40; render(); } },
+      V12_NAMES[id] + (v12Count(id) ? ' (' + v12Count(id) + ')' : '')))),
+    h('div', { class: 'card' },
+      h('div', { class: 'row' }, h('strong', {}, V12_NAMES[c]), h('span', { class: 'muted' }, all.length + ' عنصر في التطبيق · مأخوذة من نسخة ' + (S.items.sourceVersion || '؟'))),
+      h('div', { class: 'row' },
+        h('input', { type: 'search', class: 'grow', placeholder: 'ابحث بالنص أو العنوان أو الرقم…', value: S.v12q || '', 'aria-label': 'بحث في ' + V12_NAMES[c], oninput: (ev) => { S.v12q = ev.target.value; S.v12n = 40; fill(); } }),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: !!S.v12changed, onchange: (ev) => { S.v12changed = ev.target.checked; fill(); } }), 'المعدّل والمخفي فقط')),
+      box),
+    v12Adds(c)];
+}
+
+/* ---- Home layout (phase C) ---- */
+const v12Home = () => (S.draft.home ??= blankHome());
+const v12Sections = () => S.catalog?.sections || Object.keys(SECTION_NAMES);
+/* The layout's order, or the order of «أقسام الرئيسية» when it has none; sections it does not name keep their place after. */
+function v12Order() {
+  const base = homeOrder(S.draft.sections), named = v12Home().order.filter((id) => base.includes(id));
+  return [...named, ...base.filter((id) => !named.includes(id))];
+}
+const v12Tile = (id) => { const t = v12Home().tiles[id] || {}, d = V12_TILES[id] || ['book', 'brand']; return { size: t.size || 's', icon: t.icon || d[0], color: t.color || d[1] }; };
+function v12SetTile(id, key, val) {
+  const home = v12Home(), d = V12_TILES[id] || ['book', 'brand'];
+  const def = { size: 's', icon: d[0], color: d[1] }[key];
+  const t = { ...(home.tiles[id] || {}) };
+  if (val === def) delete t[key]; else t[key] = val;
+  if (Object.keys(t).length) home.tiles[id] = t; else delete home.tiles[id];
+  touch();
+}
+function v12Move(id, to) {
+  const list = v12Order(), from = list.indexOf(id);
+  if (to < 0 || to >= list.length || to === from) return;
+  list.splice(to, 0, ...list.splice(from, 1));
+  const base = homeOrder(S.draft.sections);
+  v12Home().order = list.every((x, i) => x === base[i]) ? [] : list;
+  touch(); render();
+  document.querySelector('[data-v12move="' + id + '"]')?.focus();
+}
+function iconSvg(name, color, size) {
+  const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('width', size); s.setAttribute('height', size); s.setAttribute('fill', color); s.setAttribute('aria-hidden', 'true');
+  s.style.color = color;
+  s.innerHTML = V12_ICON_SVG[name] || ''; // fixed constant above, never user text
+  return s;
+}
+/* The 1.2 home grid: four columns; a large tile takes two, with its icon beside the name. Same tint as Home.tsx. */
+function v12Phone() {
+  const tiles = v12Order().filter((id) => !S.draft.sections[id]?.hidden).map((id) => ({ id, label: S.draft.sections[id]?.label || SECTION_NAMES[id] || id, ...v12Tile(id) }));
+  return h('div', { class: 'phone', 'aria-label': 'معاينة رئيسية 1.2', id: 'v12phone' },
+    h('div', { style: 'display:flex;align-items:center;gap:6px;margin:4px 0' }, h('div', { style: 'flex:1;height:1px;background:#D8C9A0' }), h('strong', { style: 'color:var(--green);font-size:13px' }, 'الأقسام'), h('div', { style: 'flex:1;height:1px;background:#D8C9A0' })),
+    h('div', { style: 'display:grid;grid-template-columns:repeat(4,1fr);gap:10px 4px' }, tiles.map((t) => {
+      const hex = V12_COLORS[t.color] || '#1E5B46', square = h('div', { style: 'width:44px;height:44px;border-radius:14px;display:grid;place-items:center;flex:none;border:1px solid rgba(201,164,90,.35);background:' + hex + '1C' }, iconSvg(t.icon, hex, 22));
+      return t.size === 'l'
+        ? h('div', { style: 'grid-column:span 2;display:flex;align-items:center;gap:8px;padding:6px;border-radius:16px;background:' + hex + '12' }, square, h('span', { style: 'font-size:12px;font-weight:600;line-height:1.4' }, t.label))
+        : h('div', { style: 'display:grid;justify-items:center;gap:4px;text-align:center' }, square, h('span', { style: 'font-size:10.5px;font-weight:600;line-height:1.35' }, t.label));
+    })));
+}
+function tabV12Home() {
+  const refresh = () => document.getElementById('v12phone')?.replaceWith(v12Phone());
+  const list = v12Order();
+  const rows = list.map((id, i) => {
+    const name = S.draft.sections[id]?.label || SECTION_NAMES[id] || id, t = v12Tile(id), hidden = !!S.draft.sections[id]?.hidden;
+    const swatch = h('span', { style: 'display:inline-grid;place-items:center;width:34px;height:34px;border-radius:10px;background:' + V12_COLORS[t.color] + '1C' }, iconSvg(t.icon, V12_COLORS[t.color], 20));
+    const update = (key, val) => { v12SetTile(id, key, val); const n = v12Tile(id); swatch.style.background = V12_COLORS[n.color] + '1C'; swatch.replaceChildren(iconSvg(n.icon, V12_COLORS[n.color], 20)); refresh(); };
+    return h('tr', { draggable: 'true', style: hidden ? 'opacity:.55' : '', ondragstart: (ev) => { S.v12drag = id; ev.dataTransfer.effectAllowed = 'move'; }, ondragover: (ev) => ev.preventDefault(), ondrop: (ev) => { ev.preventDefault(); if (S.v12drag) v12Move(S.v12drag, i); S.v12drag = null; } },
+      h('td', {}, h('div', { class: 'row', style: 'flex-wrap:nowrap;gap:4px' }, h('span', { 'aria-hidden': 'true', title: 'اسحب لتغيير المكان', style: 'cursor:grab;color:var(--muted)' }, '⋮⋮'),
+        h('button', { class: 'btn sm', 'data-v12move': id, 'aria-label': 'قدّم ' + name, disabled: i === 0, onclick: () => v12Move(id, i - 1) }, '↑'),
+        h('button', { class: 'btn sm', 'aria-label': 'أخّر ' + name, disabled: i === list.length - 1, onclick: () => v12Move(id, i + 1) }, '↓'))),
+      h('td', {}, h('div', { class: 'row', style: 'flex-wrap:nowrap' }, swatch, h('span', {}, name, hidden ? h('div', { class: 'muted' }, 'مخفي من «أقسام الرئيسية»') : null))),
+      h('td', {}, h('select', { 'aria-label': 'حجم بلاطة ' + name, style: 'min-width:90px', onchange: (ev) => update('size', ev.target.value) }, [['s', 'صغيرة'], ['l', 'كبيرة']].map(([v, n]) => h('option', { value: v, selected: t.size === v }, n)))),
+      h('td', {}, h('select', { 'aria-label': 'أيقونة ' + name, style: 'min-width:120px', onchange: (ev) => update('icon', ev.target.value) }, V12_ICONS.map((v) => h('option', { value: v, selected: t.icon === v }, V12_ICON_AR[v] || v)))),
+      h('td', {}, h('select', { 'aria-label': 'لون ' + name, style: 'min-width:120px', onchange: (ev) => update('color', ev.target.value) }, Object.keys(V12_COLORS).map((v) => h('option', { value: v, selected: t.color === v }, V12_COLOR_AR[v] || v)))));
+  });
+  const home = v12Home();
+  const reset = h('button', { class: 'btn', style: 'justify-self:start', disabled: !home.order.length && !Object.keys(home.tiles).length, onclick: () => { S.draft.home = blankHome(); touch(); render(); } }, 'أعد التصميم الحالي');
+  return [h('h2', {}, 'تصميم الرئيسية (قادم في 1.2)'), V12_BANNER(),
+    h('p', { class: 'hint' }, 'رتّب بلاطات الأقسام بالأسهم أو بالسحب، واختر حجم كل بلاطة وأيقونتها ولونها من المجموعة الثابتة. المعاينة بجانبها تتغير مباشرة. في 1.2 يُعتمد هذا الترتيب بدل ترتيب «أقسام الرئيسية»، أما الاسم والإخفاء فيبقيان من «أقسام الرئيسية».'),
+    h('div', { class: 'row', style: 'align-items:start' },
+      h('div', { class: 'grow', style: 'display:grid;gap:14px;flex:2' },
+        h('div', { class: 'card tablewrap' }, h('table', {}, h('thead', {}, h('tr', {}, h('th', {}, 'المكان'), h('th', {}, 'القسم'), h('th', {}, 'الحجم'), h('th', {}, 'الأيقونة'), h('th', {}, 'اللون'))), h('tbody', {}, rows))),
+        reset),
+      h('div', { style: 'display:grid;gap:6px;justify-items:center' }, h('strong', {}, 'معاينة رئيسية 1.2'), v12Phone()))];
+}
+
 /* ================= Publish ================= */
 /* Sections in a fixed form, so key order and empty entries never count as a change. */
 const sectionList = (d) => Object.keys(SECTION_NAMES).map((id) => { const x = d.sections[id] || {}; return [id, x.label || '', !!x.hidden, x.order ?? null]; });
-function changes(base) {
+function changes(base, live) {
   const a = S.draft, b = normalize(base || S.live || blank());
   const n = (x) => Object.keys(x || {}).length;
   const same = (x, y) => JSON.stringify(x) === JSON.stringify(y);
@@ -708,6 +949,11 @@ function changes(base) {
   if (!same(a.notifications, b.notifications)) out.push('نصوص الإشعارات المعدّلة: ' + n(b.notifications) + ' ← ' + n(a.notifications));
   if (!same(a.reciters, b.reciters)) out.push('القرّاء المخفيون: ' + b.reciters.hide.length + ' ← ' + a.reciters.hide.length);
   if (!same(a.radio, b.radio)) out.push('الإذاعة: مخفية ' + a.radio.hide.length + '، مضافة ' + a.radio.add.length);
+  // The 1.2 fields count for users only once 1.2 is out; before that they are a draft (and go to preview only).
+  if (!v12Same(a, b) && (V12_RELEASED || !live)) {
+    const v = v12Clean(a), n = Object.values(v.overrides).reduce((s, o) => s + o.hide.length + Object.keys(o.edit).length + o.add.length, 0);
+    out.push('قادم في 1.2: ' + n + ' تعديل على محتوى الأقسام' + (v.home ? '، وتصميم الرئيسية' : '') + (V12_RELEASED ? '' : ' (لا يُنشر للمستخدمين قبل 1.2)'));
+  }
   return out;
 }
 function problems() {
@@ -739,7 +985,7 @@ function phonePreview() {
     notifs.map((x) => h('div', { class: 'notif' }, h('strong', {}, d.notifications[x.id].title || x.title), h('div', {}, d.notifications[x.id].body || x.body))));
 }
 function tabPublish() {
-  const ch = changes(), bad = problems(), toPreview = changes(S.preview);
+  const v12bad = v12Problems(), ch = changes(undefined, true), bad = problems().concat(V12_RELEASED ? v12bad : []), toPreview = changes(S.preview);
   const canPublish = S.role === 'publisher';
   let confirmed = false;
   const pub = h('button', { class: 'btn primary', id: 'publish', disabled: true, onclick: () => publish('content.json') }, 'انشر للمستخدمين');
@@ -751,10 +997,12 @@ function tabPublish() {
       h('div', { class: 'grow', style: 'display:grid;gap:14px;flex:2' },
         h('div', { class: 'card' }, h('strong', {}, 'ما سيتغير عند المستخدمين'), ch.length ? h('ul', {}, ch.map((c) => h('li', {}, c))) : h('p', { class: 'hint' }, 'لا فرق عن المنشور.')),
         bad.length ? h('div', { class: 'notice err', id: 'problems' }, h('strong', {}, 'أصلح هذه أولًا:'), h('ul', {}, bad.map((c) => h('li', {}, c)))) : null,
+        !V12_RELEASED && v12bad.length ? h('div', { class: 'notice err', id: 'v12problems' }, h('strong', {}, 'قادم في 1.2: أصلح هذه قبل «انشر للمعاينة»:'), h('ul', {}, v12bad.map((c) => h('li', {}, c)))) : null,
+        !V12_RELEASED && !v12Same(S.draft, blank()) ? h('div', { class: 'notice' }, 'تعديلات «قادم في 1.2» محفوظة في المسودة. «انشر للمعاينة» يحملها لهواتف 1.2 التجريبية، و«انشر للمستخدمين» لا يحملها حتى صدور 1.2.') : null,
         h('div', { class: 'card' }, h('h3', {}, '1. المعاينة على جهازك'),
           h('p', { class: 'hint' }, 'في التطبيق (1.1.0 فما بعد): «عن التطبيق» ← اضغط رقم الإصدار 7 مرات لتشغيل وضع المعاينة. في معاينة الويب أضف ?preview=1 للرابط.'),
           h('p', { class: 'muted' }, 'نسخة المعاينة الآن: ' + (S.preview?.version ? S.preview.version + ' · ' + fmtDate(S.preview.publishedAt) : 'لا يوجد') + (toPreview.length ? ' · المسودة تختلف عنها' : ' · مطابقة للمسودة')),
-          h('button', { class: 'btn gold', style: 'justify-self:start', disabled: S.dirty || !!bad.length, onclick: () => publish('preview.json') }, 'انشر للمعاينة')),
+          h('button', { class: 'btn gold', style: 'justify-self:start', disabled: S.dirty || !!bad.length || !!v12bad.length, onclick: () => publish('preview.json') }, 'انشر للمعاينة')),
         h('div', { class: 'card' }, h('h3', {}, '2. النشر للمستخدمين'),
           canPublish ? null : h('div', { class: 'notice' }, 'حسابك «محرر»: يحفظ المسودة وينشر للمعاينة فقط. النشر لصاحب المستودع.'),
           h('label', {}, 'اسم المراجِع الشرعي', h('input', { type: 'text', id: 'reviewer', maxLength: 100, value: S.reviewer, oninput: (e) => { S.reviewer = e.target.value; upd(); } })),
@@ -768,8 +1016,12 @@ async function publish(file) {
     say(isLive ? 'جارٍ النشر…' : 'جارٍ النشر للمعاينة…');
     const base = isLive ? S.live : S.preview;
     const next = { ...S.draft, version: Math.max(S.live?.version || 0, S.preview?.version || 0) + 1, publishedAt: new Date().toISOString(), publishedBy: S.user, ...(isLive ? { reviewedBy: S.reviewer } : {}) };
+    // Until app 1.2 is out, the 1.2 fields never reach content.json (older apps would ignore them anyway).
+    const v12 = v12Clean(next);
+    delete next.overrides; delete next.home;
+    if (!isLive || V12_RELEASED) { if (Object.keys(v12.overrides).length) next.overrides = v12.overrides; if (v12.home) next.home = v12.home; }
     // The Dorar result goes with the hadith, so the record shows why it was allowed.
-    const sha = await writeFile(CONTENT_REPO, file, next, isLive ? S.liveSha : S.previewSha, (isLive ? 'نشر الإصدار ' : 'معاينة الإصدار ') + next.version + (isLive ? ' (مراجعة: ' + S.reviewer + ')' : '') + ': ' + (changes(base).join('، ') || 'بدون فرق'));
+    const sha = await writeFile(CONTENT_REPO, file, next, isLive ? S.liveSha : S.previewSha, (isLive ? 'نشر الإصدار ' : 'معاينة الإصدار ') + next.version + (isLive ? ' (مراجعة: ' + S.reviewer + ')' : '') + ': ' + (changes(base, isLive).join('، ') || 'بدون فرق'));
     if (isLive) { S.liveSha = sha; S.live = next; } else { S.previewSha = sha; S.preview = next; }
     say((isLive ? 'تم النشر: الإصدار ' : 'نُشرت المعاينة: الإصدار ') + next.version, 'ok');
     render();
@@ -797,14 +1049,19 @@ async function restore(sha, message) {
 function normalize(d) {
   const b = blank();
   return { ...b, ...d, sections: d.sections || {}, announcement: d.announcement || b.announcement, update: d.update || b.update, daily: d.daily || [], stories: d.stories || [], quiz: d.quiz || [], fatwa: d.fatwa || {},
-    notifications: d.notifications || {}, reciters: { hide: d.reciters?.hide || [] }, radio: { hide: d.radio?.hide || [], add: d.radio?.add || [] } };
+    notifications: d.notifications || {}, reciters: { hide: d.reciters?.hide || [] }, radio: { hide: d.radio?.hide || [], add: d.radio?.add || [] },
+    overrides: Object.fromEntries(Object.entries(d.overrides || {}).filter(([c]) => V12_COLLECTIONS.includes(c)).map(([c, o]) => [c, { hide: o.hide || [], edit: o.edit || {}, add: o.add || [] }])),
+    home: { order: d.home?.order || [], tiles: d.home?.tiles || {} } };
 }
 
 async function save() {
   try {
     say('جارٍ الحفظ…');
     if (S.dirty) {
-      const { version, publishedAt, publishedBy, reviewedBy, ...rest } = S.draft;
+      const { version, publishedAt, publishedBy, reviewedBy, overrides, home, ...rest } = S.draft;
+      const v12 = v12Clean(S.draft);
+      if (Object.keys(v12.overrides).length) rest.overrides = v12.overrides;
+      if (v12.home) rest.home = v12.home;
       S.draftSha = await writeFile(CONTENT_REPO, 'draft.json', { version, ...rest }, S.draftSha, 'حفظ مسودة: ' + (changes().join('، ') || 'بدون فرق'));
       S.dirty = false;
     }
@@ -817,7 +1074,7 @@ async function save() {
   } catch (e) { say(e.message, 'err'); }
 }
 const TAB = { home: tabHome, caps: tabCaps, map: tabMap, sections: tabSections, notice: tabNotice, update: tabUpdate, daily: tabDaily, stories: tabStories, quiz: tabQuiz, fatwa: tabFatwa, notifs: tabNotifs,
-  reciters: tabReciters, radio: tabRadio, scholars: tabScholars, sources: tabSources, releases: tabReleases, marketing: tabMarketing, timeline: tabTimeline, pipelines: tabPipelines, publish: tabPublish, log: tabLog };
+  reciters: tabReciters, radio: tabRadio, scholars: tabScholars, v12items: tabV12Items, v12home: tabV12Home, sources: tabSources, releases: tabReleases, marketing: tabMarketing, timeline: tabTimeline, pipelines: tabPipelines, publish: tabPublish, log: tabLog };
 function go(tab) { S.tab = tab; S.pick = null; render(); window.scrollTo(0, 0); }
 
 function render() {

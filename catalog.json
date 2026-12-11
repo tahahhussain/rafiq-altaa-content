@@ -1,5 +1,5 @@
 {
- "exportedAt": "2026-12-11T01:41:25",
+ "exportedAt": "2026-12-12T00:29:04",
  "appVersion": "1.0.4",
  "sections": [
   "quran",
@@ -659,5 +659,6 @@
    "source": "متفق عليه"
   }
  ],
- "map": "catalog-sections.json"
+ "map": "catalog-sections.json",
+ "items": "catalog-items.json"
 }

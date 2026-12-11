@@ -1,4 +1,5 @@
-"""Check every daily hadith (bundled in the app and published from the dashboard) against الدرر السنية (dorar.net public API).
+"""Check every daily hadith (bundled in the app and published from the dashboard), and every hadith or dhikr text
+edited or added under "overrides" (app 1.2), against الدرر السنية (dorar.net public API).
 
     python tools/verify_hadith.py   ->  hadith-checks.json  (keyed by the hadith text with its diacritics removed)
 
@@ -58,13 +59,28 @@ def check(text):
             "checkedAt": datetime.date.today().isoformat()}
 
 
+# Collections whose text is hadith or dhikr: from app 1.2 the dashboard can edit or add it («قادم في 1.2»).
+HADITH_COLLECTIONS = ("hisn", "adhkar", "duas", "ruqyah", "nawawi", "qudsi")
+
+
+def override_texts(data):
+    out = []
+    for c in HADITH_COLLECTIONS:
+        o = (data.get("overrides") or {}).get(c) or {}
+        out += [e.get("text") for e in (o.get("edit") or {}).values() if isinstance(e, dict) and isinstance(e.get("text"), str)]
+        out += [a.get("text") for a in (o.get("add") or []) if isinstance(a, dict) and isinstance(a.get("text"), str)]
+    return [t for t in out if t.strip()]
+
+
 def main():
     done = json.loads(OUT.read_text(encoding="utf-8")) if OUT.exists() else {}
     texts = []
     for f in ("draft.json", "content.json", "preview.json"):
         p = CONTENT / f
         if p.exists():
-            texts += [d.get("text", "") for d in json.loads(p.read_text(encoding="utf-8")).get("daily", []) if d.get("text")]
+            data = json.loads(p.read_text(encoding="utf-8"))
+            texts += [d.get("text", "") for d in data.get("daily", []) if d.get("text")]
+            texts += override_texts(data)
     again = "--all" in sys.argv
     n = 0
     for t in dict.fromkeys(texts):
